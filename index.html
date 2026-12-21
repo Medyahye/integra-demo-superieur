@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestion universitaire – Démo Integra Solutions</title>
+<meta name="description" content="Démonstration d'une application de gestion pour établissements d'enseignement supérieur, par Integra Solutions.">
+<style>
+
+:root{
+  --bg:#ffffff; --surface:#ffffff; --ink:#1f2328; --muted:#646a73; --line:#e3e5e8; --line2:#cdd1d6; --hover:#f4f5f6;
+  --accent:#00796b; --accent-d:#005a4f; --accent-l:#e3f1ef; --accent-m:#a9d4cd;
+  --bad:#b3261c; --warn:#a15c00; --ok:#3b7d4f;
+  --radius:12px; --side:244px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Roboto,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;overflow-x:hidden}
+h1,h2,h3{margin:0;line-height:1.25}
+h1{font-size:1.5rem;font-weight:400}
+h2{font-size:1rem;font-weight:500}
+a{color:var(--accent-d)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::placeholder{color:var(--muted);opacity:1}
+.ico{width:24px;height:24px;fill:currentColor;stroke:none;flex:none}
+.ico.sm{width:20px;height:20px}
+.ico.lg{width:48px;height:48px}
+
+/* mise en page */
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+.side{background:#fff;border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:8px}
+.logo{display:flex;gap:12px;align-items:center;padding:0 8px 16px;font-weight:500;font-size:.94rem;line-height:1.25}
+.logo-mark{width:40px;height:40px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:14px;padding:0 14px;height:44px;border-radius:22px;color:var(--ink);text-decoration:none;font-weight:500;font-size:.94rem}
+.nav a:hover{background:var(--hover)}
+.nav a.active{background:var(--accent-l);color:var(--accent-d)}
+.nav .cnt{margin-left:auto;color:var(--muted);font-size:.84rem;font-weight:500}
+.nav a.active .cnt{color:var(--accent-d)}
+.side-foot{margin-top:auto;padding:0 12px 4px}
+.demo-badge{display:inline-block;border:1px solid var(--line2);border-radius:6px;padding:2px 8px;font-size:.72rem;color:var(--muted);white-space:nowrap;background:#fff}
+.main{padding:32px 40px 24px;min-width:0}
+.wrap{max-width:1140px;margin:0 auto}
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.topbar h1{flex:1;min-width:0}
+.mobile-brand{display:none}
+.bottom-nav{display:none}
+
+/* composants */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;min-width:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.card-h .sub{color:var(--muted);font-size:.86rem}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));margin-bottom:16px}
+.kpi{display:block;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 24px 16px 16px;text-align:left}
+.kpi[data-go]{cursor:pointer}
+.kpi[data-go]:hover{background:var(--hover)}
+.kpi .l{color:var(--muted);font-size:.84rem}
+.kpi .v{font-size:1.6rem;font-weight:400;margin-top:4px;line-height:1.2}
+.kpi .s{color:var(--muted);font-size:.8rem;margin-top:2px}
+.kpis3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+a.btn{text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);background:#fff;color:var(--ink);border-radius:20px;padding:0 18px;font-weight:500;min-height:40px;font-size:.92rem}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-d);border-color:var(--accent-d)}
+.btn.text{border-color:transparent;background:transparent;color:var(--accent-d);padding:0 12px}
+.btn.text:hover{background:var(--accent-l)}
+.btn.danger,.btn.text.danger{color:var(--bad)}
+.btn.text.danger:hover{background:#fdecea}
+.btn.block{width:100%;min-height:48px;font-size:1rem}
+.btn.sm{padding:0 12px;min-height:32px;font-size:.86rem;border-radius:16px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.fab{display:none}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:.8rem;white-space:nowrap;color:var(--muted);background:#fff}
+.b-out,.b-exp,.b-30{color:var(--ink)}
+.b-out:before,.b-exp:before,.b-30:before{content:"";width:8px;height:8px;border-radius:50%;flex:none}
+.b-out:before,.b-exp:before{background:var(--bad)}
+.b-30:before{background:#d96b00}
+.badges{display:flex;gap:5px;flex-wrap:wrap}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.8rem;color:var(--muted)}
+.inp{border:1px solid var(--line2);border-radius:8px;padding:8px 12px;background:#fff;min-height:40px;width:100%;min-width:0}
+.inp:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+.search{position:relative;flex:1;min-width:200px}
+.search .ico{position:absolute;left:12px;top:8px;color:var(--muted);pointer-events:none}
+.search .inp{padding-left:48px}
+.search.big .inp{min-height:48px;border-radius:24px;font-size:1rem;background:var(--hover);border-color:transparent}
+.search.big .ico{top:12px}
+.search.big .inp:focus{background:#fff;border-color:var(--accent)}
+.count{margin-left:auto;align-self:center}
+.bad{color:var(--bad)!important}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.seg button{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:0 14px;min-height:36px;font-size:.88rem;font-weight:500}
+.seg button:hover{background:var(--hover)}
+.seg button.on{background:var(--accent-l);color:var(--accent-d);border-color:var(--accent-l)}
+.muted{color:var(--muted)}
+.small{font-size:.84rem}
+.right{text-align:right}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{text-align:center;color:var(--muted);padding:32px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.empty .ico{color:var(--line2)}
+
+/* tableaux */
+table.rt{width:100%;border-collapse:collapse}
+.rt th{text-align:left;font-size:.8rem;font-weight:500;color:var(--muted);padding:8px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rt td{padding:16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rt tbody tr:last-child td{border-bottom:0}
+.rt tbody tr:hover{background:var(--hover)}
+.rt .pn{font-weight:500}
+.rt .ps{color:var(--muted);font-size:.82rem}
+.rt .acts{display:flex;gap:4px;justify-content:flex-end;flex-wrap:nowrap}
+.rt .acts .btn{white-space:nowrap}
+.rt .th-r,.rt td.right{text-align:right}
+
+/* graphique */
+.chart{width:100%}
+.chart svg{display:block;width:100%;height:auto}
+.chart .bar{fill:var(--accent-m);cursor:pointer}
+.chart .bar.today{fill:var(--accent)}
+.chart .bar:hover,.chart .bar.sel{fill:var(--accent-d)}
+.chart-info{font-size:.88rem;color:var(--muted);min-height:24px;margin-bottom:6px}
+.chart-info b{color:var(--ink);font-weight:500}
+.top-list{display:flex;flex-direction:column;gap:14px}
+.top-row .t{display:flex;justify-content:space-between;gap:10px;font-size:.9rem}
+.top-row .t b{font-weight:500}
+.bar-bg{height:6px;background:var(--hover);border-radius:99px;margin-top:6px;overflow:hidden}
+.bar-fg{height:100%;background:var(--accent);border-radius:99px}
+.alerts{display:flex;flex-direction:column}
+.al{display:flex;gap:14px;padding:12px 4px;border:0;border-bottom:1px solid var(--line);align-items:center;width:100%;background:none;text-align:left}
+.al:last-child{border-bottom:0}
+.al:hover{background:var(--hover)}
+.al .ai{flex:none;display:grid;place-items:center}
+.al .ai.bad{color:var(--bad)}
+.al .ai.warn{color:#c26a00}
+.al .ai.mute{color:var(--muted)}
+.al .tx{flex:1;min-width:0}
+.al .tx b{display:block;font-weight:500;font-size:.92rem}
+.al .tx span{color:var(--muted);font-size:.82rem}
+
+/* modales et notifications */
+.overlay{position:fixed;inset:0;background:rgba(31,35,40,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:760px;max-height:92vh;overflow:auto;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.modal.narrow{max-width:460px}
+.modal-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+.modal-b{padding:18px 20px}
+.modal-f{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form .full{grid-column:1/-1}
+.err{color:var(--bad);font-size:.88rem}
+.modal-b .err:not(:empty){position:sticky;top:68px;z-index:2;background:#fdecea;border:1px solid #f3c6c1;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.inp.invalid{border-color:var(--bad);outline:2px solid #fdecea}
+.x{border:0;background:transparent;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;color:var(--muted)}
+.x:hover{background:var(--hover)}
+.toasts{position:fixed;left:24px;bottom:24px;display:flex;flex-direction:column;gap:8px;z-index:80;width:max-content;max-width:calc(100vw - 48px)}
+.toast{background:#2b2f33;color:#fff;padding:11px 16px;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.25);font-size:.9rem}
+.toast.err{background:#8c1d18}
+
+/* pied de page */
+.foot{margin-top:40px;padding:16px 0 8px;border-top:1px solid var(--line);display:flex;gap:12px 16px;justify-content:space-between;flex-wrap:wrap;align-items:center;font-size:.84rem;color:var(--muted);overflow-wrap:anywhere}
+.foot a{color:var(--muted)}
+.foot a:hover{color:var(--accent-d)}
+
+@media (max-width:1100px){.two{grid-template-columns:minmax(0,1fr)}.pos{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .app{display:block}
+  .side{display:none}
+  .main{padding:14px 16px 96px}
+  .mobile-brand{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-bottom:16px}
+  .mobile-brand .logo{padding:0}
+  .mobile-brand .demo-badge{margin-left:auto}
+  .bottom-nav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:40;padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+  .bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--muted);font-size:.66rem;font-weight:500;padding:4px 0;position:relative;min-width:0}
+  .bottom-nav a .ico{width:22px;height:22px;padding:0}
+  .bottom-nav a.active{color:var(--accent-d)}
+  .bottom-nav a.active .ico{background:var(--accent-l);border-radius:12px;width:44px;height:26px;padding:3px 11px;box-sizing:border-box}
+  .bottom-nav .cnt{position:absolute;top:0;right:calc(50% - 24px);background:var(--accent);color:#fff;border-radius:99px;font-size:.62rem;padding:0 5px;line-height:16px;font-weight:500}
+  .bottom-nav a{min-height:56px;justify-content:center}
+  h1{font-size:1.35rem}
+  .hide-m{display:none!important}
+  .fab{display:inline-flex;align-items:center;gap:8px;position:fixed;right:16px;bottom:88px;z-index:45;background:var(--accent);color:#fff;text-decoration:none;font-weight:500;height:56px;padding:0 24px 0 16px;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.28)}
+  body[data-route="caisse"] .fab{display:none}
+  .main{padding-bottom:160px}
+  .kpis,.kpis3{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpis3 .kpi:last-child:nth-child(odd){grid-column:1/-1}
+  .kpi{padding:16px}
+  .kpi .v{font-size:1.25rem}
+  .card{padding:16px}
+  .form{grid-template-columns:minmax(0,1fr)}
+  .toasts{left:16px;right:16px;bottom:160px;width:auto;max-width:none}
+  .btn{min-height:48px}
+  .btn.sm{min-height:44px}
+  .seg button{min-height:44px}
+  .inp{min-height:48px}
+  .qty button{width:48px;height:48px}
+  .qty input{height:48px;width:56px}
+  .x{width:48px;height:48px}
+  .prod-btn{min-height:64px}
+  .sale summary{min-height:56px}
+  .sale summary{grid-template-columns:1fr auto;gap:2px 10px}
+  .sale summary .c3,.sale summary .c4{grid-column:1/-1}
+  /* tableaux -> cartes */
+  table.rt,.rt tbody,.rt tr,.rt td{display:block;width:100%}
+  .rt thead{display:none}
+  .rt tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:6px 14px;background:#fff}
+  .rt td{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;text-align:right}
+  .rt tbody tr:last-child td{border-bottom:1px solid var(--line)}
+  .rt td:last-child,.rt tbody tr:last-child td:last-child{border-bottom:0}
+  .rt td:before{content:attr(data-label);color:var(--muted);font-size:.78rem;text-align:left;flex:none}
+  .rt td.first{display:block;text-align:left}
+  .rt td.first:before{display:none}
+  .rt td.act{justify-content:flex-end}
+  .rt td.act:before{display:none}
+  .rt .badges{justify-content:flex-end}
+  .rt tbody tr:hover{background:#fff}
+}
+@media print{.side,.bottom-nav,.btn{display:none!important}}
+
+/* ===== gestion scolaire ===== */
+button.fab{border:0;cursor:pointer;font:inherit}
+.b-ok:before{content:"";width:8px;height:8px;border-radius:50%;flex:none;background:var(--ok)}
+.b-ok,.b-late{color:var(--ink)}
+.b-late:before{content:"";width:8px;height:8px;border-radius:50%;flex:none;background:var(--bad)}
+.b-soon:before{content:"";width:8px;height:8px;border-radius:50%;flex:none;background:#d96b00}
+.b-soon{color:var(--ink)}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+.row2 .field{flex:1;min-width:150px}
+.sumline{display:flex;gap:8px 24px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted);font-size:.9rem}
+.sumline b{color:var(--ink);font-weight:500}
+.call-btns{display:flex;gap:6px}
+.call-btns button{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line2);background:#fff;border-radius:8px;font-weight:500;font-size:.86rem}
+.call-btns button:hover{background:var(--hover)}
+.call-btns button.on[data-v="P"]{background:var(--accent-l);color:var(--accent-d);border-color:var(--accent-l)}
+.call-btns button.on[data-v="A"]{background:#fdecea;color:var(--bad);border-color:#f3c6c1}
+.call-btns button.on[data-v="R"]{background:#fff1de;color:var(--warn);border-color:#f3dcb8}
+.gin{width:110px;text-align:center}
+.list>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);min-height:48px}
+.list>div:last-child{border-bottom:0}
+.list .l{min-width:0}
+.list .l span{display:block;color:var(--muted);font-size:.82rem}
+.modal h3{font-size:.9rem;font-weight:500;margin:20px 0 4px;color:var(--muted)}
+.modal h3:first-child{margin-top:0}
+.modes{display:flex;gap:8px}
+.modes button{flex:1;min-height:44px;border:1px solid var(--line2);background:#fff;border-radius:8px;font-weight:500}
+.modes button.on{background:var(--accent-l);color:var(--accent-d);border-color:var(--accent-l)}
+.pager{display:flex;gap:4px;align-items:center}
+.pager .x{border:1px solid var(--line2);border-radius:8px}
+.mrow{display:flex;flex-direction:column;gap:2px}
+.printonly{display:none}
+.xscroll{overflow-x:auto}
+@media (min-width:901px) and (max-width:1179px){.rt .hl{display:none}.rt th,.rt td{padding-left:10px;padding-right:10px}}
+/* feuille imprimable (bulletin, reçu) */
+.sheet{background:#fff;color:#000;border:1px solid var(--line2);border-radius:4px;padding:20px 22px;max-width:794px;margin:0 auto;font-size:13px;line-height:1.35}
+.sheet h2{font-size:18px;font-weight:600;margin:0}
+.sheet .sh-head{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:12px}
+.sheet .sh-head .r{text-align:right}
+.sheet .sh-info{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-bottom:12px}
+.sheet table{width:100%;border-collapse:collapse;margin-bottom:12px}
+.sheet th,.sheet td{border:1px solid #777;padding:5px 8px;text-align:left}
+.sheet th{background:#eee;font-weight:600}
+.sheet td.c,.sheet th.c{text-align:center}
+.sheet .sh-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.sheet .sh-sum div{border:1px solid #777;padding:6px 8px}
+.sheet .sh-sum b{display:block;font-size:15px}
+.sheet .sh-app{border:1px solid #777;padding:8px;min-height:54px;margin-bottom:14px}
+.sheet .sh-sign{display:flex;justify-content:space-between;gap:20px}
+.sheet .sh-sign div{flex:1;border-top:1px solid #000;padding-top:4px;margin-top:46px;text-align:center}
+.sheet.receipt{max-width:520px;font-size:14px}
+.sheet.receipt .kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed #999}
+.sheet.receipt .tot{font-size:20px;font-weight:600}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[readonly]{background:var(--hover)}
+body[data-corrupt="1"] .fab{display:none!important}
+body[data-route="dashboard"] .fab,body[data-route="impayes"] .fab,body[data-route="classe"] .fab,body[data-route="bulletins"] .fab,body[data-route="frais"] .fab{display:none}
+@media (max-width:900px){
+  .foot a{display:inline-flex;align-items:center;min-height:44px}
+  .row2 .field{min-width:100%}
+  .call-btns{width:100%}
+  .call-btns button{flex:1}
+  .gin{width:100%}
+  .rt td.act .acts{flex-wrap:wrap}
+  .modes button{min-height:48px}
+  .sheet{padding:14px 12px;font-size:12px}
+  .sheet .sh-sum{grid-template-columns:repeat(2,1fr)}
+  .sheet .sh-info{grid-template-columns:1fr}
+}
+@page{size:A4;margin:12mm}
+@media print{
+  html,body{background:#fff!important}
+  body>*:not(#printRoot){display:none!important}
+  #printRoot{display:block!important}
+  #printRoot .sheet{border:0;border-radius:0;padding:0;max-width:none;margin:0;font-size:11pt;line-height:1.3}
+  #printRoot .sheet h2{font-size:16pt}
+  #printRoot .sheet th,#printRoot .sheet td{padding:4pt 6pt}
+  #printRoot .sheet .sh-sum b{font-size:13pt}
+  #printRoot .sheet,#printRoot .sheet table,#printRoot .sheet tr{break-inside:avoid;page-break-inside:avoid}
+  #printRoot .sheet.receipt{font-size:12pt}
+  #printRoot .sheet .sh-sum{grid-template-columns:repeat(4,1fr)}
+  #printRoot .sheet .sh-info{grid-template-columns:1fr 1fr}
+  #printRoot .sheet th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<!-- Icônes : Material Symbols (Outlined, poids 400), Google, licence Apache 2.0 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-dashboard" viewBox="0 -960 960 960"><path d="M510-570v-270h330v270H510ZM120-450v-390h330v390H120Zm390 330v-390h330v390H510Zm-390 0v-270h330v270H120Zm60-390h210v-270H180v270Zm390 330h210v-270H570v270Zm0-450h210v-150H570v150ZM180-180h210v-150H180v150Zm210-330Zm180-120Zm0 180ZM390-330Z"/></symbol>
+    <symbol id="i-groups" viewBox="0 -960 960 960"><path d="M0-240v-53q0-38.57 41.5-62.78Q83-380 150.38-380q12.16 0 23.39.5t22.23 2.15q-8 17.35-12 35.17-4 17.81-4 37.18v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-19.86-3.5-37.43T765-377.27q11-1.73 22.17-2.23 11.17-.5 22.83-.5 67.5 0 108.75 23.77T960-293v53H780Zm-480-60h360v-6q0-37-50.5-60.5T480-390q-79 0-129.5 23.5T300-305v5ZM149.57-410q-28.57 0-49.07-20.56Q80-451.13 80-480q0-29 20.56-49.5Q121.13-550 150-550q29 0 49.5 20.5t20.5 49.93q0 28.57-20.5 49.07T149.57-410Zm660 0q-28.57 0-49.07-20.56Q740-451.13 740-480q0-29 20.56-49.5Q781.13-550 810-550q29 0 49.5 20.5t20.5 49.93q0 28.57-20.5 49.07T809.57-410ZM480-480q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm.35-60Q506-540 523-557.35t17-43Q540-626 522.85-643t-42.5-17q-25.35 0-42.85 17.15t-17.5 42.5q0 25.35 17.35 42.85t43 17.5ZM480-300Zm0-300Z"/></symbol>
+    <symbol id="i-payments" viewBox="0 -960 960 960"><path d="M540-420q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM220-280q-24.75 0-42.37-17.63Q160-315.25 160-340v-400q0-24.75 17.63-42.38Q195.25-800 220-800h640q24.75 0 42.38 17.62Q920-764.75 920-740v400q0 24.75-17.62 42.37Q884.75-280 860-280H220Zm100-60h440q0-42 29-71t71-29v-200q-42 0-71-29t-29-71H320q0 42-29 71t-71 29v200q42 0 71 29t29 71Zm480 180H100q-24.75 0-42.37-17.63Q40-195.25 40-220v-460h60v460h700v60ZM220-340v-400 400Z"/></symbol>
+    <symbol id="i-money_off" viewBox="0 -960 960 960"><path d="M577-623q-14-34-40-53t-62-19q-31 0-55 10.5T379-654l-42-42q21-24 48.5-38t58.5-18v-88h60v87q42 5 76.5 30.5T635-649l-58 26ZM806-56 614-248q-22 21-50.5 31T504-205v85h-60v-86q-57-8-95-45.5T295-343l60-21q14 51 45.5 76t79.5 25q26 0 50.5-6.5T570-292L57-805l43-43L849-99l-43 43Z"/></symbol>
+    <symbol id="i-event_available" viewBox="0 -960 960 960"><path d="M433-228 295-365l42-42 96 94 184-184 42 43-226 226ZM180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-60h65v60h340v-60h65v60h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Zm0-490h600v-130H180v130Zm0 0v-130 130Z"/></symbol>
+    <symbol id="i-description" viewBox="0 -960 960 960"><path d="M319-250h322v-60H319v60Zm0-170h322v-60H319v60ZM220-80q-24 0-42-18t-18-42v-680q0-24 18-42t42-18h361l219 219v521q0 24-18 42t-42 18H220Zm331-554v-186H220v680h520v-494H551ZM220-820v186-186 680-680Z"/></symbol>
+    <symbol id="i-search" viewBox="0 -960 960 960"><path d="M796-121 533-384q-30 26-70 40.5T378-329q-108 0-183-75t-75-181q0-106 75-181t182-75q106 0 180.5 75T632-585q0 43-14 83t-42 75l264 262-44 44ZM377-389q81 0 138-57.5T572-585q0-81-57-138.5T377-781q-82 0-139.5 57.5T180-585q0 81 57.5 138.5T377-389Z"/></symbol>
+    <symbol id="i-close" viewBox="0 -960 960 960"><path d="m249-207-42-42 231-231-231-231 42-42 231 231 231-231 42 42-231 231 231 231-42 42-231-231-231 231Z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 -960 960 960"><path d="M480-160q-133 0-226.5-93.5T160-480q0-133 93.5-226.5T480-800q85 0 149 34.5T740-671v-129h60v254H546v-60h168q-38-60-97-97t-137-37q-109 0-184.5 75.5T220-480q0 109 75.5 184.5T480-220q83 0 152-47.5T728-393h62q-29 105-115 169t-195 64Z"/></symbol>
+    <symbol id="i-check_circle" viewBox="0 -960 960 960"><path d="m421-298 283-283-46-45-237 237-120-120-45 45 165 166Zm59 218q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Zm0-60q142 0 241-99.5T820-480q0-142-99-241t-241-99q-141 0-240.5 99T140-480q0 141 99.5 240.5T480-140Zm0-340Z"/></symbol>
+    <symbol id="i-print" viewBox="0 -960 960 960"><path d="M658-648v-132H302v132h-60v-192h476v192h-60Zm-518 60h680-680Zm599 95q12 0 21-9t9-21q0-12-9-21t-21-9q-12 0-21 9t-9 21q0 12 9 21t21 9Zm-81 313v-192H302v192h356Zm60 60H242v-176H80v-246q0-45.05 30.5-75.53Q141-648 186-648h588q45.05 0 75.53 30.47Q880-587.05 880-542v246H718v176Zm102-236v-186.21Q820-562 806.78-575q-13.23-13-32.78-13H186q-19.55 0-32.77 13.22Q140-561.55 140-542v186h102v-76h476v76h102Z"/></symbol>
+    <symbol id="i-edit" viewBox="0 -960 960 960"><path d="M180-180h44l472-471-44-44-472 471v44Zm-60 60v-128l575-574q8-8 19-12.5t23-4.5q11 0 22 4.5t20 12.5l44 44q9 9 13 20t4 22q0 11-4.5 22.5T823-694L248-120H120Zm659-617-41-41 41 41Zm-105 64-22-22 44 44-22-22Z"/></symbol>
+    <symbol id="i-receipt_long" viewBox="0 -960 960 960"><path d="M222-80q-43.75 0-74.37-30.63Q117-141.25 117-185v-125h127v-570l59.8 60 59.8-60 59.8 60 59.8-60 59.8 60 60-60 60 60 60-60 60 60 60-60v695q0 43.75-30.62 74.37Q781.75-80 738-80H222Zm516-60q20 0 32.5-12.5T783-185v-595H304v470h389v125q0 20 12.5 32.5T738-140ZM357-622v-60h240v60H357Zm0 134v-60h240v60H357Zm333-134q-12 0-21-9t-9-21q0-12 9-21t21-9q12 0 21 9t9 21q0 12-9 21t-21 9Zm0 129q-12 0-21-9t-9-21q0-12 9-21t21-9q12 0 21 9t9 21q0 12-9 21t-21 9ZM221-140h412v-110H177v65q0 20 12.65 32.5T221-140Zm-44 0v-110 110Z"/></symbol>
+    <symbol id="i-person_add" viewBox="0 -960 960 960"><path d="M730-400v-130H600v-60h130v-130h60v130h130v60H790v130h-60ZM252-523q-42-42-42-108t42-108q42-42 108-42t108 42q42 42 42 108t-42 108q-42 42-108 42t-108-42ZM40-160v-94q0-35 17.5-63.5T108-360q75-33 133.5-46.5T360-420q60 0 118 13.5T611-360q33 15 51 43t18 63v94H40Zm60-60h520v-34q0-16-9-30.5T587-306q-71-33-120-43.5T360-360q-58 0-107.5 10.5T132-306q-15 7-23.5 21.5T100-254v34Zm324.5-346.5Q450-592 450-631t-25.5-64.5Q399-721 360-721t-64.5 25.5Q270-670 270-631t25.5 64.5Q321-541 360-541t64.5-25.5ZM360-631Zm0 411Z"/></symbol>
+    <symbol id="i-chevron_left" viewBox="0 -960 960 960"><path d="M561-240 320-481l241-241 43 43-198 198 198 198-43 43Z"/></symbol>
+    <symbol id="i-chevron_right" viewBox="0 -960 960 960"><path d="M530-481 332-679l43-43 241 241-241 241-43-43 198-198Z"/></symbol>
+    <symbol id="i-school" viewBox="0 -960 960 960"><path d="M479-120 189-279v-240L40-600l439-240 441 240v317h-60v-282l-91 46v240L479-120Zm0-308 315-172-315-169-313 169 313 172Zm0 240 230-127v-168L479-360 249-485v170l230 127Zm1-240Zm-1 74Zm0 0Z"/></symbol>
+    <symbol id="i-warning" viewBox="0 -960 960 960"><path d="m40-120 440-760 440 760H40Zm104-60h672L480-760 144-180Zm361.5-65.68q8.5-8.67 8.5-21.5 0-12.82-8.68-21.32-8.67-8.5-21.5-8.5-12.82 0-21.32 8.68-8.5 8.67-8.5 21.5 0 12.82 8.68 21.32 8.67 8.5 21.5 8.5 12.82 0 21.32-8.68ZM454-348h60v-224h-60v224Zm26-122Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="side" id="side">
+    <div class="logo"><span class="logo-mark"><svg class="ico"><use href="#i-school"/></svg></span><span>Institut supérieur de démonstration</span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot"><span class="demo-badge">Démo — données fictives</span></div>
+  </aside>
+  <main class="main">
+    <div class="mobile-brand">
+      <div class="logo"><span class="logo-mark"><svg class="ico"><use href="#i-school"/></svg></span><span>Institut supérieur de démonstration</span></div>
+      <span class="demo-badge">Démo — données fictives</span>
+    </div>
+    <div class="wrap">
+      <div id="view"></div>
+      <footer class="foot">
+        <span>Integra Solutions · <a href="mailto:cheikhsidielymohamedyahya@gmail.com">cheikhsidielymohamedyahya@gmail.com</a> · <a href="tel:+22236658616">+222 36 65 86 16</a></span>
+        <button class="btn sm text" data-act="reset"><svg class="ico sm"><use href="#i-refresh"/></svg>Réinitialiser</button>
+      </footer>
+    </div>
+  </main>
+</div>
+<button class="fab" id="fab" data-act="newstu"><svg class="ico"><use href="#i-person_add"/></svg>Étudiant</button>
+<nav class="bottom-nav" id="bnav"></nav>
+<div id="modalRoot"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="printRoot" class="printonly"></div>
+
+<script>
+"use strict";
+/* ============ Utilitaires ============ */
+const LS_KEY = "integra.superieur.demo.v1";
+const DAY = 86400000;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const today0 = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const iso = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+const parseISO = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmtDate = s => { const [y,m,d] = s.split("-"); return d + "/" + m + "/" + y; };
+const fmtNum = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const fmtMRU = n => fmtNum(n) + " MRU";
+const fmt2 = n => (Math.round(n * 100) / 100).toFixed(2).replace(".", ",");
+const icon = (n, cls = "") => '<svg class="ico ' + cls + '"><use href="#i-' + n + '"/></svg>';
+const empty = (ic, msg) => '<div class="empty">' + icon(ic, "lg") + "<div>" + msg + "</div></div>";
+const norm = s => String(s).replace(/ /g, " ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const MONTHS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const MSHORT = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const miOf = d => d.getFullYear() * 12 + d.getMonth();
+const miLabel = mi => MONTHS[mi % 12] + " " + Math.floor(mi / 12);
+const miShort = mi => MSHORT[mi % 12] + " " + Math.floor(mi / 12);
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ============ Calendrier universitaire (générique, paramétrable) ============ */
+// mois et jours au format [mois 1-12, jour] ; rentrée vers octobre, deux semestres, vacances d'été sans facturation, cours ni appels.
+const CAL = {
+  terms: [[[10, 1], [1, 31]], [[2, 15], [6, 20]]], // S1 : octobre à janvier ; S2 : mi-février à juin
+  billing: [10, 11, 12, 1, 2, 3, 4, 5, 6],         // mensualités : octobre à juin (juillet, août, septembre : aucune)
+  off: [0, 6],                                     // jours sans cours : dimanche, samedi
+  dueDay: 5                                        // échéance : le 5 de chaque mois
+};
+const RULE = { pass: 10 };   // semestre validé si la moyenne semestrielle est >= 10 (paramétrable, sans compensation officielle)
+const NT = CAL.terms.length, TERMS = Array.from({ length: NT }, (_, i) => i + 1);
+const RENT = CAL.terms[0][0];
+const syOfDate = d => (d.getMonth() + 1) >= RENT[0] ? d.getFullYear() : d.getFullYear() - 1;
+const syOfMi = mi => { const m = mi % 12 + 1, y = Math.floor(mi / 12); return m >= RENT[0] ? y : y - 1; };
+const refSY = () => syOfDate(new Date());
+function termWindow(Y, t) {
+  const [a, b] = CAL.terms[t - 1];
+  return [iso(new Date(a[0] >= RENT[0] ? Y : Y + 1, a[0] - 1, a[1])), iso(new Date(b[0] >= RENT[0] ? Y : Y + 1, b[0] - 1, b[1]))];
+}
+function inTerm(k) { const Y = syOfDate(parseISO(k)); return TERMS.some(t => { const w = termWindow(Y, t); return k >= w[0] && k <= w[1]; }); }
+const _sd = {};
+const isSchoolDay = k => (k in _sd) ? _sd[k] : (_sd[k] = !CAL.off.includes(parseISO(k).getDay()) && inTerm(k));
+function semOfDate(k) { const Y = syOfDate(parseISO(k)); return TERMS.find(t => { const w = termWindow(Y, t); return k >= w[0] && k <= w[1]; }) || 0; }
+function curTerm() {
+  const k = iso(today0()), Y = refSY(); let last = 0;
+  for (const t of TERMS) { const w = termWindow(Y, t); if (k >= w[0] && k <= w[1]) return t; if (w[1] < k) last = t; }
+  return last || 1;
+}
+function refDay() { let d = today0(); for (let i = 0; i < 500; i++, d = addDays(d, -1)) if (isSchoolDay(iso(d))) return iso(d); return iso(today0()); }
+const isBill = mi => CAL.billing.includes(mi % 12 + 1);
+const ordOf = mi => CAL.billing.indexOf(mi % 12 + 1);
+function miOfOrd(Y, o) { const m = CAL.billing[o]; return (m >= RENT[0] ? Y : Y + 1) * 12 + m - 1; }
+function refMi() { const cm = miOf(new Date()); return isBill(cm) ? cm : miOfOrd(refSY(), CAL.billing.length - 1); }
+function billWindow(n) { const out = []; for (let mi = refMi(); out.length < (n || 6) && mi > refMi() - 60; mi--) if (isBill(mi)) out.unshift(mi); return out; }
+function nearSchoolDay(d, dir) { for (let i = 0; i < 14 && !isSchoolDay(iso(d)); i++) d = addDays(d, dir); return iso(d); }
+
+/* ============ Aléa déterministe ============ */
+function h32(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; return h >>> 0; }
+const u01 = str => (h32(str) + 0.5) / 4294967296;
+const gauss = str => Math.sqrt(-2 * Math.log(u01(str + "~1"))) * Math.cos(2 * Math.PI * u01(str + "~2"));
+
+/* ============ Données de démo ============ */
+const NIV = ["L1", "L2", "L3", "M1", "M2"], NIV_INC = [0, 500, 1000, 2500, 3000], NIV_SIZE = [16, 13, 11, 8, 6], SUF = ["", " II", " III", " avancé", " approfondi"];
+const CREDITS = [6, 6, 5, 5, 4, 4];   // crédits des 6 unités d'enseignement de chaque semestre (total 30)
+const FIL_W = [1.3, 1.15, 0.9, 1.05, 0.8, 0.8];   // poids relatif des effectifs par filière
+const REG_FEE = 6000;                 // frais d'inscription annuels (fictifs, modifiables dans le barème)
+const FIL = [
+  { code: "INF", name: "Informatique", base: 5000, ue: ["Algorithmique", "Programmation", "Bases de données", "Réseaux", "Systèmes d'exploitation", "Génie logiciel", "Développement web", "Mathématiques", "Architecture des ordinateurs", "Sécurité informatique", "Anglais technique", "Projet tutoré"] },
+  { code: "GES", name: "Gestion", base: 4000, ue: ["Comptabilité générale", "Microéconomie", "Management", "Statistiques", "Droit des affaires", "Marketing", "Gestion financière", "Communication", "Informatique de gestion", "Gestion des ressources humaines", "Anglais des affaires", "Projet professionnel"] },
+  { code: "FIN", name: "Finance", base: 4500, ue: ["Mathématiques financières", "Comptabilité", "Macroéconomie", "Marchés financiers", "Analyse financière", "Économétrie", "Gestion de portefeuille", "Fiscalité", "Droit bancaire", "Gestion des risques", "Anglais financier", "Méthodologie du mémoire"] },
+  { code: "DRO", name: "Droit", base: 4000, ue: ["Droit civil", "Droit constitutionnel", "Droit pénal", "Droit administratif", "Droit des contrats", "Droit commercial", "Droit du travail", "Procédure civile", "Droit international", "Droit des sociétés", "Méthodologie juridique", "Langue juridique"] },
+  { code: "MKT", name: "Marketing", base: 4000, ue: ["Principes du marketing", "Comportement du consommateur", "Études de marché", "Communication commerciale", "Marketing digital", "Relation client", "Stratégie commerciale", "Statistiques", "Microéconomie", "Négociation", "Anglais commercial", "Projet de communication"] },
+  { code: "GCI", name: "Génie civil", base: 5000, ue: ["Résistance des matériaux", "Topographie", "Béton armé", "Mécanique des sols", "Hydraulique", "Dessin technique", "Mathématiques appliquées", "Matériaux de construction", "Structures métalliques", "Routes et terrassements", "Gestion de chantier", "Projet tutoré"] }
+];
+const BOYS = ["Mohamed","Ahmed","Abdallahi","Sidi","Cheikh","Brahim","Moctar","Ely","Ismaïl","Yahya","Mahmoud","El Hacen","Bouna","Oumar","Hamadi","Baba","Lemrabott","Khalil","Zeine","Isselmou","Mamadou","Moussa","Samba","Abdoulaye","Daouda","Ethmane","Jemal","Salem"];
+const GIRLS = ["Fatimetou","Mariem","Aïcha","Khadijetou","Aminetou","Zeinebou","Selma","Mintou","Hawa","Oumou","Fatma","Maimouna","Lalla","Nana","Safiya","Rakia","Coumba","Aïssata","Sokhna","Vatma","Meimouna","Dieynaba"];
+const FATHERS = ["Sidi","Ahmed","Brahim","Abdallahi","Mohamed","Lemine","Salem","Mahmoud","Cheikh","Ely","Yahya","Isselmou","Bouna","Taleb","Maouloud","Deddahi","Ethmane","Hamoud","Moctar","Jiddou","Ahmedou","Mohamedou"];
+const AFRO = ["Diallo","Sow","Ba","Sy","Ly","Kane","Diop","Sall","Camara","Traoré","Sylla","Dia","Fall","Niang"];
+const AFRO_PARENT_M = ["Mamadou","Oumar","Samba","Abdoulaye","Moussa","Ibrahima","Demba","Amadou"];
+const AFRO_PARENT_F = ["Aminata","Fatimata","Mariam","Kadiata","Aissata","Rokia","Hawa","Safi"];
+const AFRO_KID_M = ["Ousmane","Alassane","Bocar","Cheikhou","Hamidou","Idrissa","Souleymane","Tidiane","Yacouba","Lamine"];
+const AFRO_KID_F = ["Salamata","Ramata","Binta","Mariétou","Penda","Fanta","Kadidia","Néné","Astou","Dior"];
+
+function makeDemo() {
+  const R = rng(20261219);
+  const ri = (a, b) => a + Math.floor(R() * (b - a + 1));
+  const pick = a => a[ri(0, a.length - 1)];
+  const t0 = today0(), Y = refSY();
+  const classes = []; FIL.forEach((f, fi) => NIV.forEach((n, ni) => classes.push({ id: "G" + (fi + 1) + (ni + 1), name: f.name + " " + n, fil: fi, niv: ni, fee: f.base + NIV_INC[ni] })));
+  const students = []; let seq = 1;
+  const mkPhone = () => "+222 " + pick([2, 3, 4]) + ri(0, 9) + " " + pad(ri(0, 99)) + " " + pad(ri(0, 99)) + " " + pad(ri(0, 99));
+  const KS = [1, 1, 1, 2, 2, 2, 3, 3, 4];
+  const mkFamily = () => {
+    const afro = R() < 0.25, f = {};
+    if (afro) { f.afro = true; f.last = pick(AFRO); f.parent = pick(R() < 0.7 ? AFRO_PARENT_M : AFRO_PARENT_F) + " " + f.last; }
+    else { const g = pick(FATHERS); f.father = pick(BOYS.filter(x => x !== g)); f.parent = f.father + " Ould " + g; }
+    f.phone = mkPhone();
+    f.k = R() < 0.55 ? pick(KS) : 0; f.u = f.k ? ri(0, CAL.billing.length - 1) : -1;
+    return f;
+  };
+  const used = {}, matN = {};
+  const inTermNow = inTerm(iso(t0));
+  classes.forEach(c => {
+    for (let n = 0, sz = Math.max(3, Math.round(NIV_SIZE[c.niv] * FIL_W[c.fil])); n < sz; n++) {
+      const fam = mkFamily(), recent = inTermNow && R() < 0.02 && c.niv === 0;   // inscription tardive : L1 seulement
+      for (let tries = 0; tries < 40; tries++) {
+        const girl = R() < 0.5; let first, last;
+        if (fam.afro) { first = girl ? pick(AFRO_KID_F) : pick(AFRO_KID_M); last = fam.last; }
+        else { first = girl ? pick(GIRLS) : pick(BOYS); last = (girl ? "Mint " : "Ould ") + fam.father; }
+        const full = first + " " + last;
+        if (full === fam.parent || used[c.id + "|" + full]) continue;
+        used[c.id + "|" + full] = 1;
+        // année d'entrée = année de rentrée en cours moins le rang du niveau (L1 : Y, L2 : Y-1, ... M2 : Y-4) ; inscription dans les 5 premiers jours du mois de rentrée
+        const ey = Y - c.niv; let sd = new Date(ey, RENT[0] - 1, 1 + ri(0, 4)); if (sd > t0) sd = t0;
+        const rd0 = addDays(t0, -ri(2, 14)), rentree = new Date(Y, RENT[0] - 1, 1), since = recent ? iso(rd0 < rentree ? rentree : rd0) : iso(sd);
+        matN[c.fil] = (matN[c.fil] || 0) + 1;
+        students.push({ id: "S" + String(seq++).padStart(4, "0"), mat: FIL[c.fil].code + pad(parseISO(since).getFullYear() % 100) + "-" + String(matN[c.fil]).padStart(3, "0"), first, last, cls: c.id, parent: fam.parent, phone: fam.phone, since, u: recent ? -1 : fam.u, k: recent ? 0 : fam.k, nb: recent ? 1 : 0 });
+        break;
+      }
+    }
+  });
+  return { v: 1, school: "Institut supérieur de démonstration", regFee: REG_FEE, classes, students, feeChg: [], userPay: [], relances: [], userEvals: [],
+    absOv: {}, callsOv: {}, gOv: {}, appr: {}, payAmt: {}, seq: { stu: 1001, pay: 1, rel: 1, ev: 1 } };
+}
+
+/* ============ Persistance ============ */
+let S = null, memFallback = null, corrupt = false, _pc = {}, _sm = null;
+function validState(d) {
+  const num = x => typeof x === "number" && isFinite(x), str = x => typeof x === "string";
+  const dateOk = x => str(x) && /^\d{4}-\d{2}-\d{2}$/.test(x);
+  if (!d || typeof d !== "object" || d.v !== 1 || !num(d.regFee)) return false;
+  for (const k of ["classes", "students", "feeChg", "userPay", "relances", "userEvals"]) if (!Array.isArray(d[k])) return false;
+  for (const k of ["absOv", "callsOv", "gOv", "appr", "seq"]) if (!d[k] || typeof d[k] !== "object" || Array.isArray(d[k])) return false;
+  if (!d.classes.every(c => c && str(c.id) && str(c.name) && FIL[c.fil] && NIV[c.niv] && num(c.fee))) return false;
+  if (!d.students.every(s => s && ["id", "mat", "first", "last", "cls", "parent", "phone"].every(k => str(s[k])) && dateOk(s.since) && num(s.u) && num(s.k) && d.classes.some(c => c.id === s.cls))) return false;
+  if (!d.feeChg.every(f => f && str(f.cls) && num(f.from) && num(f.fee))) return false;
+  if (!d.userPay.every(p => p && str(p.id) && str(p.sid) && num(p.mi) && num(p.amount) && str(p.mode) && dateOk(p.date))) return false;
+  if (!d.relances.every(r => r && str(r.sid) && dateOk(r.date) && str(r.ch) && num(r.mi))) return false;
+  if (!d.userEvals.every(e => e && str(e.id) && str(e.cls) && str(e.sub) && num(e.t) && dateOk(e.date) && e.g && typeof e.g === "object")) return false;
+  return ["stu", "pay", "rel", "ev"].every(k => num(d.seq[k]));
+}
+function loadState() {
+  let raw = null;
+  try { raw = localStorage.getItem(LS_KEY); } catch (e) { /* stockage indisponible */ }
+  if (raw) {
+    try { const d = JSON.parse(raw); if (validState(d)) return { st: "ok", d }; } catch (e) { /* JSON invalide */ }
+    return { st: "corrupt" };
+  }
+  return memFallback ? { st: "ok", d: memFallback } : { st: "none" };
+}
+function save() { _pc = {}; _sm = null; try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { memFallback = S; } }
+function init() {
+  const r = loadState();
+  if (r.st === "ok") S = r.d;
+  else { S = makeDemo(); if (r.st === "corrupt") corrupt = true; else save(); }
+}
+
+/* ============ Logique métier ============ */
+const stuById = id => { if (!_sm) { _sm = {}; S.students.forEach(s => { _sm[s.id] = s; }); } return _sm[id]; };
+const clsById = id => S.classes.find(c => c.id === id);
+const sname = s => s.first + " " + s.last;
+const enrollMi = s => miOf(parseISO(s.since));
+const filOf = cid => FIL[clsById(cid).fil];
+function feeFor(cid, mi) {
+  let fee = cid === "REG" ? S.regFee : clsById(cid).fee, from = -1;
+  S.feeChg.forEach(f => { if (f.cls === cid && f.from <= mi && f.from >= from) { fee = f.fee; from = f.from; } });
+  return fee;
+}
+// frais d'inscription annuels : facturés avec la première mensualité de l'année (octobre, ou le mois d'inscription)
+const regMonth = (s, mi) => isBill(mi) && mi === Math.max(miOfOrd(syOfMi(mi), 0), enrollMi(s));
+const regAmt = (s, mi) => regMonth(s, mi) ? feeFor("REG", mi) : 0;
+const dueAmt = (s, mi) => feeFor(s.cls, mi) + regAmt(s, mi);
+const dueDate = (s, mi) => { const d = new Date(Math.floor(mi / 12), mi % 12, CAL.dueDay), e = addDays(parseISO(s.since), 5); return e > d ? e : d; };
+const lateDays = (s, mi) => Math.round((today0() - dueDate(s, mi)) / DAY);
+function billMonths(s) { const e = enrollMi(s); return billWindow(6).filter(mi => mi >= e); }
+// paiement de démo, dérivé de façon déterministe (identique à toute date) ; les paiements saisis sont dans S.userPay
+function basePay(s, mi) {
+  if (s.nb || mi < enrollMi(s) || mi > refMi() || !isBill(mi)) return null;
+  const cur = today0(), thisSY = refSY();
+  let dt = null;
+  if (s.k > 0 && syOfMi(mi) === thisSY) {
+    const o = ordOf(mi), e = s.u + s.k - 1;
+    if (o >= s.u && o <= e) {
+      if (e >= ordOf(refMi())) return null;
+      const sm = miOfOrd(thisSY, e + 1);
+      dt = new Date(Math.floor(sm / 12), sm % 12, 3 + Math.floor(u01(s.id + "s" + mi) * 18));
+    }
+  }
+  if (!dt) { const v = u01(s.id + "d" + mi), day = v < 0.9 ? 1 + Math.floor(5 * Math.pow(v / 0.9, 1.4)) : v < 0.96 ? 6 + Math.floor(5 * (v - 0.9) / 0.06) : 11 + Math.floor(14 * (v - 0.96) / 0.04); dt = new Date(Math.floor(mi / 12), mi % 12, day); }
+  const e = parseISO(s.since); if (dt < e) dt = e;
+  if (dt > cur) return null;
+  const bank = u01(s.id + "m" + mi) < 0.6, ym = String(Math.floor(mi / 12) % 100).padStart(2, "0") + pad(mi % 12 + 1);
+  return { id: "b|" + s.id + "|" + mi, no: "R-" + ym + "-" + s.id.slice(1), sid: s.id, mi, amount: (S.payAmt && S.payAmt[s.id + "|" + mi]) || dueAmt(s, mi), mode: bank ? "Bankily" : "Espèces", date: iso(dt), ref: bank ? "BK" + (10000000 + h32(s.id + "r" + mi) % 89999999) : "" };
+}
+function payOf(sid, mi) {
+  const k = sid + "|" + mi; if (k in _pc) return _pc[k];
+  let p = S.userPay.find(x => x.sid === sid && x.mi === mi) || null;
+  if (!p) { const s = stuById(sid); p = s ? basePay(s, mi) : null; }
+  return (_pc[k] = p);
+}
+function payById(id) { if (id.startsWith("u|")) return S.userPay.find(p => p.id === id); const f = id.split("|"); return payOf(f[1], +f[2]); }
+function overdueRows() {
+  const r = [];
+  S.students.forEach(s => billMonths(s).forEach(mi => { if (!payOf(s.id, mi) && lateDays(s, mi) > 0) r.push({ s, mi, days: lateDays(s, mi), amt: dueAmt(s, mi) }); }));
+  return r;
+}
+function stuOverdue(sid) { const s = stuById(sid); return billMonths(s).filter(mi => !payOf(sid, mi) && lateDays(s, mi) > 0); }
+function baseRelances(sid) {
+  const s = stuById(sid); if (!s || s.k <= 0 || s.nb) return [];
+  const od = stuOverdue(sid); if (!od.length || u01(sid + "rl") >= 0.45) return [];
+  const due = dueDate(s, od[0]), n = u01(sid + "rn") < 0.4 ? 2 : 1, out = [];
+  for (let j = 0; j < n; j++) { const d = addDays(due, 7 + Math.floor(u01(sid + "rd" + j) * 14) + j * 6); if (d <= today0()) out.push({ id: "b|" + sid + "|" + j, sid, mi: od[0], date: iso(d), ch: ["Appel", "SMS", "WhatsApp"][Math.floor(u01(sid + "rc" + j) * 3)], note: "" }); }
+  return out;
+}
+const relancesOf = sid => baseRelances(sid).concat(S.relances.filter(r => r.sid === sid)).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+// cours et séances : chaque cours (UE) d'un semestre a une séance hebdomadaire (cours 0 le lundi, 1 le mardi, ...)
+const courseDay = ci => 1 + ci % 5;
+const isSession = (k, ci) => isSchoolDay(k) && parseISO(k).getDay() === courseDay(ci);
+const sessKey = (k, ci) => k + "~" + ci;
+function subjectsOf(gid, t) {
+  const g = clsById(gid), f = FIL[g.fil], off = ((t || 1) - 1) * 6;
+  return CREDITS.map((cr, i) => [f.ue[off + i] + SUF[g.niv], cr]);
+}
+function callDone(k, gid, ci) {
+  if (!isSession(k, ci)) return false;
+  if (S.callsOv[sessKey(k, ci) + "|" + gid]) return true;
+  const rd = refDay();
+  if (k < rd) return true;
+  if (k > rd) return false;
+  return Math.round((today0() - parseISO(rd)) / DAY) > 3 || S.classes.findIndex(c => c.id === gid) % 3 !== 2;
+}
+function absAt(k, ci, sid) {
+  const ov = S.absOv[sessKey(k, ci) + "|" + sid]; if (ov !== undefined) return ov === "P" ? "" : ov;
+  const s = stuById(sid); if (!s || k < s.since || !callDone(k, s.cls, ci)) return "";
+  const p = u01(sid + "chr") < 0.07 ? 0.09 : 0.02, x = u01(sessKey(k, ci) + sid + "a");
+  return x < p ? "A" : x < p + 0.022 ? "R" : "";
+}
+function absCount(sid, from, to) {
+  let a = 0, r = 0; const end = to && to < iso(today0()) ? to : iso(today0());
+  for (let d = parseISO(from); iso(d) <= end; d = addDays(d, 1)) {
+    const k = iso(d); if (!isSchoolDay(k)) continue;
+    for (let ci = 0; ci < 6; ci++) if (courseDay(ci) === d.getDay()) { const v = absAt(k, ci, sid); if (v === "A") a++; else if (v === "R") r++; }
+  }
+  return { a, r };
+}
+let yOv = null;
+const evY = () => yOv === null ? refSY() : yOv;
+function withYear(y, fn) { const o = yOv; yOv = y; try { return fn(); } finally { yOv = o; } }
+function baseEvals(cid, sub, t) {
+  const Y = evY(), w = termWindow(Y, t), k = iso(today0()), out = [];
+  [["Contrôle continu", nearSchoolDay(addDays(parseISO(w[0]), 34), 1)], ["Examen", nearSchoolDay(addDays(parseISO(w[1]), -9), -1)]].forEach(([name, d], i) => { if (d <= k) out.push({ id: [Y === refSY() ? "b" : "b" + Y, cid, sub, t, i].join("|"), cls: cid, sub, t, name, date: d, base: 1 }); });
+  return out;
+}
+function evalsOf(cid, sub, t) {
+  return baseEvals(cid, sub, t).concat(S.userEvals.filter(e => e.cls === cid && e.sub === sub && e.t === t && syOfDate(parseISO(e.date)) === evY())).sort((a, b) => a.date.localeCompare(b.date));
+}
+function gradeOf(e, sid) {
+  if (!e.base) { const v = e.g[sid]; return typeof v === "number" ? v : null; }
+  const key = e.id + "|" + sid; if (key in S.gOv) return S.gOv[key];
+  const s = stuById(sid); if (!s || e.date < s.since || u01(key + "n") < 0.03) return null;
+  return Math.max(0, Math.min(20, Math.round((11.5 + 2.6 * gauss(sid + "A") + 1.5 * gauss(sid + e.sub + "B") + 1.4 * gauss(key + "C")) * 4) / 4));
+}
+function setGrade(e, sid, v) { if (e.base) S.gOv[e.id + "|" + sid] = v; else if (v === null) delete e.g[sid]; else e.g[sid] = v; }
+function subAvg(sid, cid, sub, t) {
+  const v = evalsOf(cid, sub, t).map(e => gradeOf(e, sid)).filter(x => x !== null);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+// moyenne semestrielle pondérée par les crédits des unités d'enseignement
+function genAvg(sid, cid, t) {
+  let n = 0, d = 0;
+  subjectsOf(cid, t).forEach(([sub, cr]) => { const a = subAvg(sid, cid, sub, t); if (a !== null) { n += a * cr; d += cr; } });
+  return d ? n / d : null;
+}
+const resultOf = g => g === null ? null : g >= RULE.pass ? "Validé" : "Non validé";
+function ranking(cid, t) {
+  const ok = S.students.filter(s => s.cls === cid).map(s => ({ id: s.id, g: genAvg(s.id, cid, t) })).filter(r => r.g !== null).sort((a, b) => b.g - a.g);
+  const rank = {}; ok.forEach((r, i) => { rank[r.id] = i > 0 && r.g === ok[i - 1].g ? rank[ok[i - 1].id] : i + 1; });
+  return { rank, n: ok.length };
+}
+function classSubAvg(cid, sub, t) {
+  const v = S.students.filter(s => s.cls === cid).map(s => subAvg(s.id, cid, sub, t)).filter(x => x !== null);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+function normPhone(v) {
+  let d = String(v).replace(/\D/g, "");
+  if (d.startsWith("00222")) d = d.slice(2);
+  if (d.length === 11 && d.startsWith("222")) d = d.slice(3);
+  if (d.length !== 8) return null;
+  return "+222 " + d.slice(0, 2) + " " + d.slice(2, 4) + " " + d.slice(4, 6) + " " + d.slice(6);
+}
+
+/* ============ Navigation ============ */
+const ROUTES = [
+  ["dashboard", "Tableau de bord", "dashboard"],
+  ["eleves", "Étudiants", "groups"],
+  ["frais", "Frais", "payments"],
+  ["impayes", "Impayés", "money_off"],
+  ["classe", "Cours", "event_available"],
+  ["bulletins", "Relevés", "description"]
+];
+const ui = { eQ: "", eFil: "", eNiv: "", eSt: "", eLimit: 40, fMi: null, fQ: "", fCls: "", fSt: "", fLimit: 40, iMi: "all", iQ: "", iLimit: 60, cTab: "appel", cls: null, ci: null, date: null, tri: null, sub: null, evId: null, aPer: "30", bCls: null, bSid: null, bTri: null, bYear: null };
+let route = "dashboard";
+function navCounts() {
+  if (corrupt) return {};
+  return { impayes: new Set(overdueRows().map(r => r.s.id)).size };
+}
+function renderNav() {
+  const c = navCounts();
+  const html = cls => ROUTES.map(([k, l, i]) =>
+    '<a href="#/' + k + '" class="' + (route === k ? "active" : "") + '">' + icon(i) + "<span>" + (cls === "b" && k === "dashboard" ? "Accueil" : l) + "</span>" + (c[k] ? '<span class="cnt">' + c[k] + "</span>" : "") + "</a>").join("");
+  $("#nav").innerHTML = html("s");
+  $("#bnav").innerHTML = html("b");
+}
+function go() {
+  const h = (location.hash || "").replace(/^#\//, "");
+  route = ROUTES.some(r => r[0] === h) ? h : "dashboard";
+  render();
+  window.scrollTo(0, 0);
+}
+function renderProblem(title, msg) {
+  $("#view").innerHTML = '<div class="card" role="alert" style="max-width:480px;margin:32px auto;text-align:center"><h1>' + title + '</h1><p class="muted">' + msg + '</p><button class="btn primary" data-act="hardreset">' + icon("refresh", "sm") + "Réinitialiser les données de démo</button></div>";
+}
+function render() {
+  document.body.dataset.route = route;
+  document.body.dataset.corrupt = corrupt ? "1" : "0";
+  renderNav();
+  if (corrupt) return renderProblem("Données illisibles", "Réinitialisez pour repartir sur les données de démo.");
+  try {
+    $("#view").innerHTML = ({ dashboard: viewDashboard, eleves: viewEleves, frais: viewFrais, impayes: viewImpayes, classe: viewClasse, bulletins: viewBulletins })[route]();
+    const after = { dashboard: afterDashboard, eleves: updateStuList, frais: updateFrais, impayes: updateImpayes, classe: updateClasse, bulletins: updateBulletin }[route];
+    if (after) after();
+  } catch (e) {
+    renderProblem("Affichage impossible", "Réinitialisez les données de démo.");
+  }
+}
+function header(title, actions) { return '<div class="topbar"><h1>' + title + "</h1>" + (actions || "") + "</div>"; }
+const clsOptions = (sel, all) => (all ? '<option value="">Tous les groupes</option>' : "") + S.classes.map(c => '<option value="' + c.id + '"' + (c.id === sel ? " selected" : "") + ">" + esc(c.name) + "</option>").join("");
+const stuBadge = n => n > 0 ? '<span class="badge b-late">' + n + " mois dû" + (n > 1 ? "s" : "") + "</span>" : '<span class="badge b-ok">À jour</span>';
+const moreBtn = (act, n) => n > 0 ? '<div style="text-align:center;margin-top:12px"><button class="btn" data-act="' + act + '">Afficher plus (' + n + ")</button></div>" : "";
+
+/* ============ Tableau de bord ============ */
+function monthStats(mi) {
+  const kids = S.students.filter(s => enrollMi(s) <= mi); let paid = 0, amt = 0, due = 0;
+  kids.forEach(s => { const p = payOf(s.id, mi); if (p) { paid++; amt += p.amount; } else due += dueAmt(s, mi); });
+  return { n: kids.length, paid, amt, due };
+}
+function cashByMonth() { return billWindow(6).map(mi => { let total = 0, n = 0, reg = 0; S.students.forEach(s => { const p = payOf(s.id, mi); if (p) { total += p.amount; n++; if (p.amount >= dueAmt(s, mi)) reg += regAmt(s, mi); } }); return { mi, total, n, reg }; }); }
+function viewDashboard() {
+  const ref = refMi(), ms = monthStats(ref), rows = overdueRows();
+  const late = new Set(rows.map(r => r.s.id)).size, dueTot = rows.reduce((a, r) => a + r.amt, 0);
+  const rd = refDay(), k = iso(today0());
+  let ab = 0, rt = 0; const wd = parseISO(rd).getDay();
+  S.students.forEach(s => { for (let ci = 0; ci < 6; ci++) if (courseDay(ci) === wd) { const v = absAt(rd, ci, s.id); if (v === "A") ab++; else if (v === "R") rt++; } });
+  const K = (l, v, s, go) => '<div class="kpi" role="link" tabindex="0" data-go="' + go + '"><div class="l">' + l + '</div><div class="v">' + v + "</div>" + (s ? '<div class="s">' + s + "</div>" : "") + "</div>";
+  const cnt = FIL.map((f, i) => ({ f, n: S.students.filter(s => clsById(s.cls).fil === i).length })), mx = Math.max(1, ...cnt.map(c => c.n));
+  return header("Tableau de bord", (inTerm(k) ? "" : '<span class="badge">Vacances</span>') + '<button class="btn primary hide-m" data-act="newstu">' + icon("person_add", "sm") + "Nouvel étudiant</button>") +
+    '<div class="grid kpis3" style="margin-bottom:16px">' +
+      K("Étudiants", fmtNum(S.students.length), FIL.length + " filières", "eleves") +
+      K("Taux de paiement", ms.n ? Math.round(ms.paid / ms.n * 100) + " %" : "—", MONTHS[ref % 12], "frais") +
+      K("Encaissé, " + MONTHS[ref % 12], fmtMRU(ms.amt), ms.paid + " paiement" + (ms.paid > 1 ? "s" : ""), "frais") +
+      K("Impayé", fmtMRU(dueTot), rows.length + " mois dus", "impayes") +
+      K("Étudiants en retard", late, "", "impayes") +
+      K(rd === k ? "Absences du jour" : "Absences, " + fmtDate(rd).slice(0, 5), ab, rt + " retard" + (rt > 1 ? "s" : ""), "classe") +
+    "</div>" +
+    '<div class="grid two" style="margin-bottom:16px">' +
+      '<div class="card"><div class="card-h"><h2>Encaissements par mois</h2></div><div class="chart-info" id="chartInfo"></div><div class="chart" id="chart"></div></div>' +
+      '<div class="card"><div class="card-h"><h2>Effectifs par filière</h2></div><div class="top-list">' + cnt.map(c => '<div class="top-row"><div class="t"><b>' + esc(c.f.name) + '</b><span class="num muted">' + c.n + '</span></div><div class="bar-bg"><div class="bar-fg" style="width:' + Math.round(c.n / mx * 100) + '%"></div></div></div>').join("") + "</div></div>" +
+    "</div>" +
+    '<div class="card"><div class="card-h"><h2>Plus anciens retards</h2></div>' + oldestLate(rows) + "</div>";
+}
+function oldestLate(rows) {
+  const by = {}; rows.forEach(r => { const o = by[r.s.id] || (by[r.s.id] = { s: r.s, n: 0, amt: 0, days: 0 }); o.n++; o.amt += r.amt; o.days = Math.max(o.days, r.days); });
+  const arr = Object.values(by).sort((a, b) => b.days - a.days || b.amt - a.amt).slice(0, 6);
+  if (!arr.length) return empty("check_circle", "Aucun impayé");
+  return '<div class="alerts">' + arr.map(o => '<button class="al" data-go="impayes"><span class="ai ' + (o.days > 60 ? "bad" : "warn") + '">' + icon("warning") + '</span><span class="tx"><b>' + esc(sname(o.s)) + "</b><span>" + esc(clsById(o.s.cls).name) + " · " + o.n + " mois · " + fmtMRU(o.amt) + " · " + o.days + " j</span></span></button>").join("") + "</div>";
+}
+let chartData = [];
+function afterDashboard() { drawChart(); chartSelect(chartData.length - 1); }
+function drawChart() {
+  const el = $("#chart"); if (!el) return;
+  chartData = cashByMonth();
+  const W = Math.max(280, el.clientWidth || 600), H = W < 480 ? 200 : 240;
+  const pl = 48, pb = 26, pt = 18, pr = 12;
+  const max = Math.max(1, ...chartData.map(d => d.total));
+  const mag = Math.pow(10, Math.floor(Math.log10(max))); let step = mag;
+  [1, 2, 5, 10].some(k => { step = k * mag; return max / step <= 5; });
+  const top = Math.ceil(max / step) * step;
+  const iw = W - pl - pr, ih = H - pt - pb, bw = iw / chartData.length;
+  let g = "";
+  for (let v = 0; v <= top + 0.001; v += step) {
+    const y = pt + ih - v / top * ih;
+    g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" stroke="#e3e5e8"/><text x="' + (pl - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#646a73">' + (v >= 1000 ? fmtNum(v / 1000) + " k" : v) + "</text>";
+  }
+  chartData.forEach((d, i) => {
+    const h = d.total / top * ih, x = pl + i * bw + bw * 0.2, y = pt + ih - h;
+    g += '<rect class="bar' + (i === chartData.length - 1 ? " today" : "") + '" data-i="' + i + '" x="' + x + '" y="' + y + '" width="' + bw * 0.6 + '" height="' + Math.max(h, 1) + '" rx="3"><title>' + miLabel(d.mi) + " : " + fmtMRU(d.total) + "</title></rect>";
+    g += '<text x="' + (x + bw * 0.3) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#646a73">' + MSHORT[d.mi % 12].replace(".", "") + "</text>";
+  });
+  el.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Encaissements par mois">' + g + "</svg>";
+}
+function chartSelect(i) {
+  const d = chartData[i]; if (!d) return;
+  $("#chartInfo").innerHTML = "<b>" + miLabel(d.mi) + "</b> · " + fmtMRU(d.total) + " · " + d.n + " paiement" + (d.n > 1 ? "s" : "") + (d.reg ? " · dont inscriptions " + fmtMRU(d.reg) : "");
+  document.querySelectorAll(".chart .bar").forEach(b => b.classList.toggle("sel", +b.dataset.i === i));
+}
+
+/* ============ Étudiants ============ */
+const filOptions = (sel, all) => '<option value="">' + all + "</option>" + FIL.map((f, i) => '<option value="' + i + '"' + (String(sel) === String(i) ? " selected" : "") + ">" + f.name + "</option>").join("");
+const nivOptions = (sel, all) => '<option value="">' + all + "</option>" + NIV.map((n, i) => '<option value="' + i + '"' + (String(sel) === String(i) ? " selected" : "") + ">" + n + "</option>").join("");
+function viewEleves() {
+  return header("Étudiants", '<button class="btn primary hide-m" data-act="newstu">' + icon("person_add", "sm") + "Inscrire</button>") +
+    '<div class="card"><div class="filters">' +
+      '<div class="search">' + icon("search") + '<input class="inp" id="eQ" type="search" placeholder="Nom, matricule, contact, téléphone" value="' + esc(ui.eQ) + '" aria-label="Rechercher"></div>' +
+      '<div class="field" style="min-width:160px"><select class="inp" id="eFil" aria-label="Filière">' + filOptions(ui.eFil, "Toutes les filières") + "</select></div>" +
+      '<div class="field" style="min-width:130px"><select class="inp" id="eNiv" aria-label="Niveau">' + nivOptions(ui.eNiv, "Tous les niveaux") + "</select></div>" +
+      '<div class="field" style="min-width:130px"><select class="inp" id="eSt" aria-label="Situation">' + [["", "Tous"], ["late", "En retard"], ["ok", "À jour"]].map(o => '<option value="' + o[0] + '"' + (ui.eSt === o[0] ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select></div>" +
+    '<span class="muted small count" id="eCount"></span></div><div id="stuList"></div></div>';
+}
+function updateStuList() {
+  const q = norm(ui.eQ.trim()), qd = ui.eQ.replace(/\D/g, "");
+  const list = S.students.filter(s => {
+    const g = clsById(s.cls);
+    if (ui.eFil !== "" && g.fil !== +ui.eFil) return false;
+    if (ui.eNiv !== "" && g.niv !== +ui.eNiv) return false;
+    const n = stuOverdue(s.id).length;
+    if (ui.eSt === "late" && !n) return false;
+    if (ui.eSt === "ok" && n) return false;
+    if (q && !(norm(sname(s) + " " + s.parent + " " + s.mat).includes(q) || (qd.length >= 3 && s.phone.replace(/\D/g, "").includes(qd)))) return false;
+    return true;
+  }).sort((a, b) => sname(a).localeCompare(sname(b), "fr"));
+  $("#eCount").textContent = list.length + " étudiant" + (list.length > 1 ? "s" : "");
+  if (!list.length) { $("#stuList").innerHTML = empty("search", "Aucun résultat"); return; }
+  const show = list.slice(0, ui.eLimit);
+  $("#stuList").innerHTML = '<table class="rt"><thead><tr><th>Étudiant</th><th>Filière</th><th>Contact</th><th>Frais</th><th></th></tr></thead><tbody>' +
+    show.map(s => '<tr><td class="first"><div class="pn">' + esc(sname(s)) + '</div><div class="ps">' + esc(s.mat) + "</div></td>" +
+      '<td data-label="Filière">' + esc(clsById(s.cls).name) + '</td><td data-label="Contact"><div class="mrow"><span>' + esc(s.parent) + '</span><span class="ps num">' + esc(s.phone) + "</span></div></td>" +
+      '<td data-label="Frais">' + stuBadge(stuOverdue(s.id).length) + '</td><td class="act"><div class="acts"><button class="btn sm text" data-act="stu" data-id="' + s.id + '">Fiche</button></div></td></tr>').join("") + "</tbody></table>" + moreBtn("moreelv", list.length - show.length);
+}
+
+/* ============ Fiche étudiant ============ */
+function inputRow(id, label, val, type, extra, cls) {
+  return '<div class="field ' + (cls || "") + '"><label for="' + id + '">' + label + '</label><input class="inp" id="' + id + '" type="' + (type || "text") + '" value="' + esc(val == null ? "" : val) + '" ' + (extra || "") + "></div>";
+}
+function stuModal(id) {
+  const s = id ? stuById(id) : null, g = s ? clsById(s.cls) : null;
+  let body = '<div class="err" id="ferr" role="alert"></div><div class="form">' +
+    inputRow("f_first", "Prénom *", s ? s.first : "") + inputRow("f_last", "Nom *", s ? s.last : "") +
+    '<div class="field"><label for="f_fil">Filière *</label><select class="inp" id="f_fil">' + FIL.map((f, i) => '<option value="' + i + '"' + ((g ? g.fil : (ui.eFil !== "" ? +ui.eFil : 0)) === i ? " selected" : "") + ">" + f.name + "</option>").join("") + "</select></div>" +
+    '<div class="field"><label for="f_niv">Niveau *</label><select class="inp" id="f_niv">' + NIV.map((n, i) => '<option value="' + i + '"' + ((g ? g.niv : (ui.eNiv !== "" ? +ui.eNiv : 0)) === i ? " selected" : "") + ">" + n + "</option>").join("") + "</select></div>" +
+    inputRow("f_parent", "Contact (étudiant, parent ou tuteur) *", s ? s.parent : "") + inputRow("f_phone", "Téléphone du contact *", s ? s.phone : "", "tel", 'inputmode="tel" placeholder="+222 36 00 00 00"') + "</div>";
+  if (s) {
+    const months = billMonths(s).slice().reverse();
+    body += '<div class="list" style="margin-top:12px"><div><div class="l">Matricule<span>Inscrit le ' + fmtDate(s.since) + "</span></div><b class='num'>" + esc(s.mat) + "</b></div></div>";
+    body += "<h3>Paiements</h3>" + (months.length ? "<div class='list'>" + months.map(mi => { const p = payOf(s.id, mi), dd = fmtDate(iso(dueDate(s, mi))).slice(0, 5), reg = regAmt(s, mi);
+      return "<div><div class='l'>" + miLabel(mi) + "<span>" + (p ? "Reçu le " + fmtDate(p.date) + " · " + esc(p.mode) + " · " + fmtMRU(p.amount) : (lateDays(s, mi) > 0 ? "Impayé · " + lateDays(s, mi) + " j de retard · échéance " + dd : "À payer · échéance " + dd) + " · " + fmtMRU(dueAmt(s, mi)) + (reg ? " (dont inscription " + fmtMRU(reg) + ")" : "")) + "</span></div>" +
+        (p ? '<button class="btn sm text" data-act="receipt" data-id="' + esc(p.id) + '">Reçu</button>' : '<button class="btn sm text" data-act="pay" data-sid="' + s.id + '" data-mi="' + mi + '">Marquer reçu</button>') + "</div>"; }).join("") + "</div>" : '<div class="muted small">Aucun mois facturé</div>');
+    const rel = relancesOf(s.id).reverse();
+    body += "<h3>Relances</h3>" + (rel.length ? "<div class='list'>" + rel.map(r => "<div><div class='l'>" + esc(r.ch) + " · " + fmtDate(r.date) + "<span>" + miLabel(r.mi) + (r.note ? " · " + esc(r.note) : "") + "</span></div></div>").join("") + "</div>" : '<div class="muted small">Aucune relance</div>');
+    const ac = absCount(s.id, iso(addDays(today0(), -169))), t = curTerm(), a = genAvg(s.id, s.cls, t);
+    body += "<h3>Suivi</h3><div class='list'><div><div class='l'>Absences et retards<span>170 derniers jours, par séance</span></div><b class='num'>" + ac.a + " abs. · " + ac.r + " ret.</b></div>" +
+      "<div><div class='l'>Moyenne semestrielle<span>Semestre " + t + "</span></div><b class='num'>" + (a === null ? "—" : fmt2(a) + " · " + resultOf(a)) + "</b></div></div>";
+  }
+  openModal(s ? sname(s) : "Nouvelle inscription", body, '<button class="btn text" data-act="closemodal">Fermer</button><button class="btn primary" data-act="savestu" data-id="' + (s ? s.id : "") + '">Enregistrer</button>');
+}
+function flagField(box, msg, id) {
+  $("#" + box).textContent = msg;
+  document.querySelectorAll("#modalRoot .invalid").forEach(x => x.classList.remove("invalid"));
+  if (id) { const el = $("#" + id); el.classList.add("invalid"); try { el.scrollIntoView({ block: "center" }); el.focus({ preventScroll: true }); } catch (x) {} }
+}
+function saveStu(id) {
+  const g = i => $("#" + i).value.trim(), err = (m, f) => flagField("ferr", m, f);
+  const first = g("f_first"), last = g("f_last"), parent = g("f_parent"), phone = normPhone(g("f_phone")), fi = +$("#f_fil").value, ni = +$("#f_niv").value;
+  const grp = S.classes.find(c => c.fil === fi && c.niv === ni), cls = grp.id;
+  if (!first) return err("Le prénom est obligatoire.", "f_first");
+  if (!last) return err("Le nom est obligatoire.", "f_last");
+  if (!parent) return err("Le nom du contact (étudiant, parent ou tuteur) est obligatoire.", "f_parent");
+  if (!phone) return err("Téléphone invalide : 8 chiffres attendus (ex. 36 00 00 00).", "f_phone");
+  if (norm(first + " " + last) === norm(parent)) return err("Le nom de l'étudiant ne peut pas être celui du contact.", "f_parent");
+  if (S.students.some(s => s.id !== id && s.cls === cls && norm(sname(s)) === norm(first + " " + last))) return err("Cet étudiant existe déjà dans cette filière et ce niveau.", "f_first");
+  if (id) Object.assign(stuById(id), { first, last, cls, parent, phone });
+  else { const n = S.seq.stu++, mn = S.students.filter(x => x.mat.startsWith(FIL[fi].code)).length + 1; S.students.push({ id: "S" + n, mat: FIL[fi].code + pad(today0().getFullYear() % 100) + "-" + String(mn).padStart(3, "0"), first, last, cls, parent, phone, since: iso(today0()), u: -1, k: 0, nb: 1 }); }
+  save(); closeModal(); toast(id ? "Étudiant modifié." : "Étudiant inscrit.", "ok"); render();
+}
+
+/* ============ Frais ============ */
+function monthChips(attr, sel, withAll) {
+  let h = withAll ? '<button data-' + attr + '="all" class="' + (sel === "all" ? "on" : "") + '">Tous</button>' : "";
+  billWindow(6).slice().reverse().forEach(mi => { h += '<button data-' + attr + '="' + mi + '" class="' + (String(sel) === String(mi) ? "on" : "") + '">' + MSHORT[mi % 12] + " " + Math.floor(mi / 12) + "</button>"; });
+  return '<div class="seg">' + h + "</div>";
+}
+function viewFrais() {
+  if (ui.fMi === null || !billWindow(6).includes(+ui.fMi)) ui.fMi = refMi();
+  return header("Frais", '<button class="btn" data-act="tarifs">' + icon("edit", "sm") + "Barème</button>") + monthChips("fmi", ui.fMi, false) +
+    '<div class="sumline" id="fSum"></div><div class="card"><div class="filters">' +
+      '<div class="search">' + icon("search") + '<input class="inp" id="fQ" type="search" placeholder="Rechercher un étudiant" value="' + esc(ui.fQ) + '" aria-label="Rechercher"></div>' +
+      '<div class="field" style="min-width:190px"><select class="inp" id="fCls" aria-label="Groupe">' + clsOptions(ui.fCls, true) + "</select></div>" +
+      '<div class="field" style="min-width:130px"><select class="inp" id="fSt" aria-label="Statut">' + [["", "Tous"], ["paid", "Payé"], ["unpaid", "Impayé"]].map(o => '<option value="' + o[0] + '"' + (ui.fSt === o[0] ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select></div>" +
+    '<span class="muted small count" id="fCount"></span></div><div id="fList"></div></div>';
+}
+function updateFrais() {
+  const mi = +ui.fMi, ms = monthStats(mi), q = norm(ui.fQ.trim());
+  $("#fSum").innerHTML = "<span>Encaissé <b>" + fmtMRU(ms.amt) + "</b></span><span>À encaisser <b>" + fmtMRU(ms.due) + "</b></span><span>Taux <b>" + (ms.n ? Math.round(ms.paid / ms.n * 100) : 0) + " %</b></span><span>Échéance le " + CAL.dueDay + "</span>";
+  const list = S.students.filter(s => {
+    if (enrollMi(s) > mi) return false;
+    if (ui.fCls && s.cls !== ui.fCls) return false;
+    const p = payOf(s.id, mi);
+    if (ui.fSt === "paid" && !p) return false;
+    if (ui.fSt === "unpaid" && p) return false;
+    if (q && !norm(sname(s) + " " + s.mat).includes(q)) return false;
+    return true;
+  }).sort((a, b) => sname(a).localeCompare(sname(b), "fr"));
+  $("#fCount").textContent = list.length + " étudiant" + (list.length > 1 ? "s" : "");
+  if (!list.length) { $("#fList").innerHTML = empty("search", "Aucun résultat"); return; }
+  const show = list.slice(0, ui.fLimit);
+  $("#fList").innerHTML = '<div class="xscroll"><table class="rt"><thead><tr><th>Étudiant</th><th>Filière</th><th class="th-r">Montant</th><th>Statut</th><th></th></tr></thead><tbody>' +
+    show.map(s => { const p = payOf(s.id, mi), late = lateDays(s, mi) > 0, reg = regAmt(s, mi);
+      return '<tr><td class="first"><div class="pn">' + esc(sname(s)) + '</div>' + (reg ? '<div class="ps">dont inscription annuelle</div>' : "") + '</td><td data-label="Filière">' + esc(clsById(s.cls).name) + '</td><td class="right num" data-label="Montant">' + fmtMRU(p ? p.amount : dueAmt(s, mi)) + "</td>" +
+        '<td data-label="Statut">' + (p ? '<span class="badge b-ok">Payé · ' + fmtDate(p.date).slice(0, 5) + " · " + esc(p.mode) + "</span>" : late ? '<span class="badge b-late">Impayé</span>' : '<span class="badge b-soon">À payer</span>') + "</td>" +
+        '<td class="act"><div class="acts">' + (p ? '<button class="btn sm text" data-act="receipt" data-id="' + esc(p.id) + '">' + icon("receipt_long", "sm") + "Reçu</button>" : '<button class="btn sm" data-act="pay" data-sid="' + s.id + '" data-mi="' + mi + '">Marquer reçu</button>') + "</div></td></tr>"; }).join("") + "</tbody></table></div>" + moreBtn("morefrais", list.length - show.length);
+}
+let payMode = "Bankily";
+function payModal(sid, mi) {
+  const s = stuById(sid); payMode = "Bankily"; mi = +mi; const reg = regAmt(s, mi);
+  openModal("Marquer reçu", '<div class="err" id="ferr" role="alert"></div><div class="list" style="margin-bottom:12px"><div><div class="l">' + esc(sname(s)) + "<span>" + esc(clsById(s.cls).name) + " · " + miLabel(mi) + " · échéance le " + fmtDate(iso(dueDate(s, mi))) + (reg ? " · dont inscription " + fmtMRU(reg) : "") + '</span></div></div></div><div class="form">' +
+    inputRow("p_amt", "Montant dû (MRU)", dueAmt(s, mi), "number", "readonly") + inputRow("p_date", "Date *", iso(today0()), "date", 'max="' + iso(today0()) + '"') +
+    '<div class="field full"><label>Mode de paiement</label><div class="modes"><button type="button" data-mode="Bankily" class="on">Bankily</button><button type="button" data-mode="Espèces">Espèces</button></div></div>' +
+    inputRow("p_ref", "Référence (facultatif)", "", "text", 'autocomplete="off"', "full") + "</div>",
+    '<button class="btn text" data-act="closemodal">Annuler</button><button class="btn primary" data-act="savepay" data-sid="' + sid + '" data-mi="' + mi + '">Enregistrer</button>', "narrow");
+}
+function savePay(sid, mi) {
+  const err = (m, f) => flagField("ferr", m, f), s = stuById(sid); mi = +mi;
+  const date = $("#p_date").value, ref = $("#p_ref").value.trim();
+  if (payOf(sid, mi)) return err("Ce mois est déjà réglé.");
+  if (!date || date > iso(today0())) return err("Date invalide : pas de date future.", "p_date");
+  const n = S.seq.pay++;
+  S.userPay.push({ id: "u|" + n, no: "RU-" + String(n).padStart(4, "0"), sid, mi, amount: dueAmt(s, mi), mode: payMode, date, ref });
+  save(); closeModal(); toast("Paiement enregistré.", "ok"); render(); receiptModal("u|" + n);
+}
+function receiptHTML(p) {
+  const s = stuById(p.sid), reg = regAmt(s, p.mi);
+  const kv = (k, v) => '<div class="kv"><span>' + k + "</span><span>" + v + "</span></div>";
+  return '<div class="sheet receipt"><div class="sh-head"><div><h2>' + esc(S.school) + '</h2>Reçu de paiement</div><div class="r">N° ' + esc(p.no) + "<br>" + fmtDate(p.date) + "</div></div>" +
+    kv("Étudiant", esc(sname(s))) + kv("Matricule", esc(s.mat)) + kv("Filière", esc(clsById(s.cls).name)) + kv("Frais de", miLabel(p.mi) + (reg && p.amount > reg ? " (dont inscription annuelle)" : "")) + kv("Mode", esc(p.mode)) + (p.ref ? kv("Référence", esc(p.ref)) : "") +
+    '<div class="kv tot"><span>Montant reçu</span><span>' + fmtMRU(p.amount) + '</span></div><div class="sh-sign"><div>Cachet de l\'établissement</div></div><div style="margin-top:8px;font-size:11px;color:#555">Document de démonstration, données fictives.</div></div>';
+}
+function receiptModal(id) {
+  const p = payById(id); if (!p) return;
+  openModal("Reçu " + p.no, receiptHTML(p), '<button class="btn text" data-act="closemodal">Fermer</button><button class="btn primary" data-act="printreceipt" data-id="' + esc(id) + '">' + icon("print", "sm") + "Imprimer</button>", "narrow");
+}
+function tarifsModal() {
+  const ref = refMi();
+  openModal("Barème", '<div class="err" id="ferr" role="alert"></div><div class="muted small" style="margin-bottom:8px">Montants fictifs, en MRU. Applicable à partir de ' + miLabel(ref) + " : les mois précédents et les paiements reçus ne changent pas.</div><div class=\"form\">" +
+    inputRow("t_REG", "Frais d'inscription annuels", feeFor("REG", ref), "number", 'min="0" step="500" inputmode="numeric"', "full") +
+    S.classes.map(c => inputRow("t_" + c.id, "Mensualité " + esc(c.name), feeFor(c.id, ref), "number", 'min="0" step="100" inputmode="numeric"')).join("") + "</div>",
+    '<button class="btn text" data-act="closemodal">Annuler</button><button class="btn primary" data-act="savetarifs">Enregistrer</button>', "narrow");
+}
+function saveTarifs() {
+  const ref = refMi(), vals = {};
+  for (const c of [{ id: "REG", name: "inscription" }].concat(S.classes)) { const v = Number($("#t_" + c.id).value); if (!Number.isInteger(v) || v < 0 || v > 1000000) return flagField("ferr", "Montant invalide pour " + c.name + " (entier entre 0 et 1 000 000).", "t_" + c.id); vals[c.id] = v; }
+  // les paiements déjà reçus gardent leur montant
+  S.students.forEach(s => { const p = payOf(s.id, ref); if (p && p.id[0] === "b") S.payAmt[s.id + "|" + ref] = p.amount; });
+  ["REG"].concat(S.classes.map(c => c.id)).forEach(id => { if (vals[id] !== feeFor(id, ref)) { S.feeChg = S.feeChg.filter(f => !(f.cls === id && f.from === ref)); S.feeChg.push({ cls: id, from: ref, fee: vals[id] }); } });
+  save(); closeModal(); toast("Barème enregistré.", "ok"); render();
+}
+
+/* ============ Impayés ============ */
+function viewImpayes() {
+  if (ui.iMi !== "all" && !billWindow(6).includes(+ui.iMi)) ui.iMi = "all";
+  return header("Impayés") + monthChips("imi", ui.iMi, true) + '<div class="sumline" id="iSum"></div><div class="card"><div class="filters"><div class="search">' + icon("search") + '<input class="inp" id="iQ" type="search" placeholder="Rechercher un étudiant ou un contact" value="' + esc(ui.iQ) + '" aria-label="Rechercher"></div></div><div id="iList"></div></div>';
+}
+function updateImpayes() {
+  const q = norm(ui.iQ.trim());
+  const rows = overdueRows().filter(r => (ui.iMi === "all" || r.mi === +ui.iMi) && (!q || norm(sname(r.s) + " " + r.s.parent + " " + r.s.mat).includes(q))).sort((a, b) => b.days - a.days || sname(a.s).localeCompare(sname(b.s), "fr"));
+  const tot = rows.reduce((a, r) => a + r.amt, 0);
+  $("#iSum").innerHTML = "<span>Lignes <b>" + rows.length + "</b></span><span>Montant dû <b>" + fmtMRU(tot) + "</b></span><span>Étudiants <b>" + new Set(rows.map(r => r.s.id)).size + "</b></span><span>Échéance le " + CAL.dueDay + "</span>";
+  if (!rows.length) { $("#iList").innerHTML = empty("check_circle", "Aucun impayé"); return; }
+  const show = rows.slice(0, ui.iLimit);
+  $("#iList").innerHTML = '<div class="xscroll"><table class="rt"><thead><tr><th>Étudiant</th><th>Mois</th><th class="th-r">Retard</th><th class="th-r">Montant dû</th><th>Contact</th><th class="hl">Dernière relance</th><th></th></tr></thead><tbody>' +
+    show.map(r => { const all = relancesOf(r.s.id), lr = all[all.length - 1];
+      return '<tr><td class="first"><div class="pn">' + esc(sname(r.s)) + '</div><div class="ps">' + esc(clsById(r.s.cls).name) + '</div></td><td data-label="Mois"><div class="mrow"><span>' + MSHORT[r.mi % 12] + " " + Math.floor(r.mi / 12) + '</span><span class="ps">échéance ' + fmtDate(iso(dueDate(r.s, r.mi))).slice(0, 5) + "</span></div></td>" +
+        '<td class="right num ' + (r.days > 60 ? "bad" : "") + '" data-label="Retard">' + r.days + " j</td><td class=\"right num\" data-label=\"Montant dû\">" + fmtMRU(r.amt) + "</td>" +
+        '<td data-label="Contact"><div class="mrow"><span>' + esc(r.s.parent) + '</span><span class="ps num">' + esc(r.s.phone) + "</span></div></td>" +
+        '<td class="hl" data-label="Dernière relance">' + (lr ? esc(lr.ch) + " · " + fmtDate(lr.date).slice(0, 5) + (all.length > 1 ? " (" + all.length + ")" : "") : "—") + "</td>" +
+        '<td class="act"><div class="acts"><button class="btn sm" data-act="relance" data-sid="' + r.s.id + '" data-mi="' + r.mi + '">Relancer</button><button class="btn sm text" data-act="pay" data-sid="' + r.s.id + '" data-mi="' + r.mi + '">Reçu</button></div></td></tr>'; }).join("") + "</tbody></table></div>" + moreBtn("moreimp", rows.length - show.length);
+}
+let relCh = "SMS";
+function relanceModal(sid, mi) {
+  const s = stuById(sid); relCh = "SMS";
+  const hist = relancesOf(sid).reverse();
+  openModal("Relancer", '<div class="err" id="ferr" role="alert"></div><div class="list" style="margin-bottom:12px"><div><div class="l">' + esc(sname(s)) + "<span>" + esc(s.parent) + " · " + esc(s.phone) + "</span></div></div></div>" +
+    '<div class="form"><div class="field full"><label>Canal</label><div class="modes" id="relModes">' + ["Appel", "SMS", "WhatsApp"].map(c => '<button type="button" data-ch="' + c + '" class="' + (c === "SMS" ? "on" : "") + '">' + c + "</button>").join("") + "</div></div>" +
+    inputRow("r_date", "Date *", iso(today0()), "date", 'max="' + iso(today0()) + '"') + inputRow("r_note", "Note (facultatif)", "", "text", 'autocomplete="off"') + "</div>" +
+    "<h3>Historique</h3>" + (hist.length ? "<div class='list'>" + hist.map(r => "<div><div class='l'>" + esc(r.ch) + " · " + fmtDate(r.date) + "<span>" + miLabel(r.mi) + (r.note ? " · " + esc(r.note) : "") + "</span></div></div>").join("") + "</div>" : '<div class="muted small">Aucune relance</div>'),
+    '<button class="btn text" data-act="closemodal">Annuler</button><button class="btn primary" data-act="saverel" data-sid="' + sid + '" data-mi="' + mi + '">Enregistrer la relance</button>', "narrow");
+}
+function saveRelance(sid, mi) {
+  const date = $("#r_date").value, note = $("#r_note").value.trim();
+  if (!date || date > iso(today0())) return flagField("ferr", "Date invalide : pas de date future.", "r_date");
+  S.relances.push({ id: "L" + S.seq.rel++, sid, mi: +mi, date, ch: relCh, note });
+  save(); closeModal(); toast("Relance enregistrée : " + relCh + ".", "ok"); render();
+}
+
+/* ============ Cours : appel, absences, notes, moyennes ============ */
+function lastSession(ci) { let d = today0(); for (let i = 0; i < 400; i++, d = addDays(d, -1)) if (isSession(iso(d), ci)) return iso(d); return iso(today0()); }
+function viewClasse() {
+  if (!ui.cls) ui.cls = S.classes[0].id;
+  if (!ui.date || ui.date > iso(today0())) { ui.date = refDay(); ui.ci = null; }
+  if (ui.ci === null) ui.ci = Math.max(0, Math.min(5, parseISO(ui.date).getDay() - 1));
+  if (!ui.tri) ui.tri = curTerm();
+  const tabs = [["appel", "Appel"], ["abs", "Absences"], ["notes", "Notes"], ["moy", "Moyennes"]];
+  return header("Cours") + '<div class="seg">' + tabs.map(t => '<button data-ctab="' + t[0] + '" class="' + (ui.cTab === t[0] ? "on" : "") + '">' + t[1] + "</button>").join("") + "</div>" +
+    '<div class="card"><div class="row2" id="cfilters"></div><div id="cbody"></div></div>';
+}
+const triOptions = () => TERMS.map(t => '<option value="' + t + '"' + (ui.tri === t ? " selected" : "") + ">Semestre " + t + "</option>").join("");
+function updateClasse() {
+  const f = $("#cfilters"), clsSel = '<div class="field"><label for="cCls">Filière et niveau</label><select class="inp" id="cCls">' + clsOptions(ui.cls) + "</select></div>";
+  if (ui.cTab === "appel") {
+    const sem = semOfDate(ui.date) || curTerm(), subs = subjectsOf(ui.cls, sem);
+    f.innerHTML = clsSel + '<div class="field"><label for="cDate">Date</label><input class="inp" id="cDate" type="date" max="' + iso(today0()) + '" value="' + ui.date + '"></div>' +
+      '<div class="field"><label for="cCi">Cours</label><select class="inp" id="cCi">' + subs.map((x, i) => '<option value="' + i + '"' + (i === ui.ci ? " selected" : "") + ">" + esc(x[0]) + "</option>").join("") + "</select></div>";
+  } else if (ui.cTab === "abs") f.innerHTML = clsSel + '<div class="field"><label for="aPer">Période</label><select class="inp" id="aPer">' + [["7", "7 jours"], ["30", "30 jours"], ["170", "170 jours"]].map(o => '<option value="' + o[0] + '"' + (ui.aPer === o[0] ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select></div>";
+  else if (ui.cTab === "notes") {
+    const subs = subjectsOf(ui.cls, ui.tri).map(x => x[0]); if (!subs.includes(ui.sub)) ui.sub = subs[0];
+    const evs = evalsOf(ui.cls, ui.sub, ui.tri); if (!evs.some(e => e.id === ui.evId)) ui.evId = evs.length ? evs[evs.length - 1].id : null;
+    f.innerHTML = clsSel + '<div class="field"><label for="cTri">Semestre</label><select class="inp" id="cTri">' + triOptions() + "</select></div>" +
+      '<div class="field"><label for="cSub">Cours (UE)</label><select class="inp" id="cSub">' + subs.map(x => '<option value="' + esc(x) + '"' + (x === ui.sub ? " selected" : "") + ">" + esc(x) + "</option>").join("") + "</select></div>" +
+      '<div class="field"><label for="cEv">Évaluation</label><select class="inp" id="cEv">' + evs.map(e => '<option value="' + esc(e.id) + '"' + (e.id === ui.evId ? " selected" : "") + ">" + esc(e.name) + " · " + fmtDate(e.date).slice(0, 5) + "</option>").join("") + '<option value="new">Nouvelle évaluation…</option></select></div>';
+  } else f.innerHTML = clsSel + '<div class="field"><label for="cTri">Semestre</label><select class="inp" id="cTri">' + triOptions() + "</select></div>";
+  ({ appel: bodyAppel, abs: bodyAbs, notes: bodyNotes, moy: bodyMoy })[ui.cTab]();
+}
+function bodyAppel() {
+  if (!isSession(ui.date, ui.ci)) { $("#cbody").innerHTML = empty("event_available", "Pas de séance de ce cours à cette date") + '<div style="text-align:center"><button class="btn" data-act="lastday">Dernière séance</button></div>'; return; }
+  const kids = S.students.filter(s => s.cls === ui.cls).sort((a, b) => sname(a).localeCompare(sname(b), "fr"));
+  const done = callDone(ui.date, ui.cls, ui.ci);
+  let a = 0, r = 0; kids.forEach(s => { const v = absAt(ui.date, ui.ci, s.id); if (v === "A") a++; else if (v === "R") r++; });
+  $("#cbody").innerHTML = '<div class="sumline"><span>Présents <b>' + (kids.length - a - r) + "</b></span><span>Absents <b>" + a + "</b></span><span>Retards <b>" + r + "</b></span><span>" + (done ? "Appel fait" : "Appel non fait") + '</span></div>' +
+    '<div style="margin-bottom:8px"><button class="btn sm" data-act="allpresent">Tous présents</button></div><table class="rt"><thead><tr><th>Étudiant</th><th style="width:300px">Présence</th></tr></thead><tbody>' +
+    kids.map(s => { const v = absAt(ui.date, ui.ci, s.id) || "P";
+      return '<tr><td class="first"><div class="pn">' + esc(sname(s)) + '</div></td><td class="act"><div class="call-btns">' + [["P", "Présent"], ["A", "Absent"], ["R", "Retard"]].map(b => '<button data-act="mark" data-sid="' + s.id + '" data-v="' + b[0] + '" class="' + (v === b[0] ? "on" : "") + '" aria-pressed="' + (v === b[0]) + '">' + b[1] + "</button>").join("") + "</div></td></tr>"; }).join("") + "</tbody></table>";
+}
+function prepareCall() {
+  if (callDone(ui.date, ui.cls, ui.ci)) return;
+  S.students.filter(s => s.cls === ui.cls).forEach(s => { const k = sessKey(ui.date, ui.ci) + "|" + s.id; if (S.absOv[k] === undefined) S.absOv[k] = "P"; });
+  S.callsOv[sessKey(ui.date, ui.ci) + "|" + ui.cls] = 1;
+}
+function markCall(sid, v) { prepareCall(); S.absOv[sessKey(ui.date, ui.ci) + "|" + sid] = v; S.callsOv[sessKey(ui.date, ui.ci) + "|" + ui.cls] = 1; save(); bodyAppel(); }
+function bodyAbs() {
+  const from = iso(addDays(today0(), -(+ui.aPer - 1)));
+  const rows = S.students.filter(s => s.cls === ui.cls).map(s => Object.assign({ s }, absCount(s.id, from))).sort((a, b) => b.a - a.a || b.r - a.r || sname(a.s).localeCompare(sname(b.s), "fr"));
+  const ta = rows.reduce((x, r) => x + r.a, 0), tr = rows.reduce((x, r) => x + r.r, 0);
+  $("#cbody").innerHTML = '<div class="sumline"><span>Absences <b>' + ta + "</b></span><span>Retards <b>" + tr + "</b></span><span>par séance de cours</span></div>" + (rows.length ?
+    '<table class="rt"><thead><tr><th>Étudiant</th><th class="th-r">Absences</th><th class="th-r">Retards</th></tr></thead><tbody>' +
+    rows.map(r => '<tr><td class="first"><div class="pn">' + esc(sname(r.s)) + '</div></td><td class="right num ' + (r.a >= 5 ? "bad" : "") + '" data-label="Absences">' + r.a + '</td><td class="right num" data-label="Retards">' + r.r + "</td></tr>").join("") + "</tbody></table>" : empty("search", "Aucun étudiant"));
+}
+const curEval = () => evalsOf(ui.cls, ui.sub, ui.tri).find(e => e.id === ui.evId);
+function evAvgText(e) { const v = S.students.filter(s => s.cls === ui.cls).map(s => gradeOf(e, s.id)).filter(x => x !== null); return v.length ? fmt2(v.reduce((a, b) => a + b, 0) / v.length) + " / 20" : "—"; }
+const evCount = e => S.students.filter(s => s.cls === ui.cls && gradeOf(e, s.id) !== null).length + " / " + S.students.filter(s => s.cls === ui.cls).length;
+function bodyNotes() {
+  const e = curEval();
+  if (!e) { $("#cbody").innerHTML = empty("edit", "Aucune évaluation pour ce semestre") + '<div style="text-align:center"><button class="btn primary" data-act="neweval">Nouvelle évaluation</button></div>'; return; }
+  const kids = S.students.filter(s => s.cls === ui.cls).sort((a, b) => sname(a).localeCompare(sname(b), "fr"));
+  $("#cbody").innerHTML = '<div class="sumline"><span>Moyenne du groupe <b id="evAvg">' + evAvgText(e) + "</b></span><span>Notes saisies <b id=\"evN\">" + evCount(e) + '</b></span></div><table class="rt"><thead><tr><th>Étudiant</th><th style="width:160px">Note / 20</th></tr></thead><tbody>' +
+    kids.map(s => { const v = gradeOf(e, s.id); return '<tr><td class="first"><div class="pn">' + esc(sname(s)) + '</div></td><td class="act"><input class="inp gin" inputmode="decimal" data-gin="' + s.id + '" value="' + (v !== null ? String(v).replace(".", ",") : "") + '" aria-label="Note de ' + esc(sname(s)) + '"></td></tr>'; }).join("") + "</tbody></table>";
+}
+function commitGrade(sid, input) {
+  const e = curEval(); if (!e) return;
+  const raw = input.value.trim(), prev = gradeOf(e, sid);
+  const back = () => { input.value = prev !== null ? String(prev).replace(".", ",") : ""; };
+  if (raw === "") setGrade(e, sid, null);
+  else {
+    if (!/^\d{1,2}([.,]\d{1,2})?$/.test(raw)) { toast("Note invalide : un nombre entre 0 et 20.", "err"); back(); return; }
+    const n = Number(raw.replace(",", "."));
+    if (n > 20) { toast("Note invalide : un nombre entre 0 et 20.", "err"); back(); return; }
+    setGrade(e, sid, Math.round(n * 100) / 100); input.value = String(Math.round(n * 100) / 100).replace(".", ",");
+  }
+  save(); $("#evAvg").textContent = evAvgText(e); $("#evN").textContent = evCount(e);
+}
+function evalModal() {
+  openModal("Nouvelle évaluation", '<div class="err" id="ferr" role="alert"></div><div class="form">' + inputRow("v_name", "Nom *", "", "text", 'placeholder="Rattrapage"') + inputRow("v_date", "Date *", iso(today0()), "date") + "</div>",
+    '<button class="btn text" data-act="closemodal">Annuler</button><button class="btn primary" data-act="saveeval">Créer</button>', "narrow");
+}
+function saveEval() {
+  const name = $("#v_name").value.trim(), date = $("#v_date").value;
+  if (!name) return flagField("ferr", "Le nom est obligatoire.", "v_name");
+  if (!date) return flagField("ferr", "La date est obligatoire.", "v_date");
+  const id = "u|E" + S.seq.ev++;
+  S.userEvals.push({ id, cls: ui.cls, sub: ui.sub, t: ui.tri, name, date, g: {} }); ui.evId = id; save(); closeModal(); toast("Évaluation créée.", "ok"); updateClasse();
+}
+function bodyMoy() {
+  const subs = subjectsOf(ui.cls, ui.tri), rk = ranking(ui.cls, ui.tri);
+  const rows = S.students.filter(s => s.cls === ui.cls).map(s => ({ s, a: subs.map(([n]) => subAvg(s.id, ui.cls, n, ui.tri)), g: genAvg(s.id, ui.cls, ui.tri) })).sort((a, b) => (rk.rank[a.s.id] || 99) - (rk.rank[b.s.id] || 99) || sname(a.s).localeCompare(sname(b.s), "fr"));
+  const f = v => v === null ? "—" : fmt2(v);
+  $("#cbody").innerHTML = '<div class="xscroll"><table class="rt"><thead><tr><th>Étudiant</th>' + subs.map(x => '<th class="th-r">' + esc(x[0]) + " (" + x[1] + ")</th>").join("") + '<th class="th-r">Moyenne</th><th>Résultat</th><th class="th-r">Rang</th></tr></thead><tbody>' +
+    rows.map(r => '<tr><td class="first"><div class="pn">' + esc(sname(r.s)) + "</div></td>" + r.a.map((v, i) => '<td class="right num" data-label="' + esc(subs[i][0]) + ' (' + subs[i][1] + ')">' + f(v) + "</td>").join("") +
+      '<td class="right num" data-label="Moyenne"><b>' + f(r.g) + '</b></td><td data-label="Résultat">' + (r.g === null ? "—" : '<span class="badge ' + (r.g >= RULE.pass ? "b-ok" : "b-late") + '">' + resultOf(r.g) + "</span>") + '</td><td class="right num" data-label="Rang">' + (rk.rank[r.s.id] ? rk.rank[r.s.id] + " / " + rk.n : "—") + "</td></tr>").join("") + "</tbody></table></div>";
+}
+
+/* ============ Relevés de notes ============ */
+function lastGradedTerm() { const c = S.classes[0].id; for (let t = curTerm(); t >= 1; t--) if (baseEvals(c, subjectsOf(c, t)[0][0], t).length) return t; return 0; }
+// dernier relevé qui a des notes : semestre en cours ou précédent, sinon dernier semestre de l'année précédente
+function defaultBulletin() {
+  const Y = refSY(), g = lastGradedTerm();
+  if (inTerm(iso(today0()))) return g ? { y: Y, t: g } : { y: Y - 1, t: NT };
+  return { y: Y, t: g || NT };
+}
+const apprKey = (sid, t, y) => y + "|" + sid + "|" + t;
+const hasNotes = (sid, t, y) => withYear(y, () => genAvg(sid, stuById(sid).cls, t) !== null);
+function viewBulletins() {
+  if (!ui.bCls) ui.bCls = S.classes[0].id;
+  if (ui.bTri === null) { const d = defaultBulletin(); ui.bYear = d.y; ui.bTri = d.t; }
+  const Y = refSY();
+  return header("Relevés de notes", '<button class="btn primary" data-act="printbul">' + icon("print", "sm") + "Imprimer</button>") +
+    '<div class="card"><div class="row2"><div class="field"><label for="bCls">Filière et niveau</label><select class="inp" id="bCls">' + clsOptions(ui.bCls) + '</select></div><div class="field"><label for="bSid">Étudiant</label><select class="inp" id="bSid"></select></div>' +
+    '<div class="field" style="flex:0 0 140px"><label for="bYear">Année</label><select class="inp" id="bYear">' + [Y - 1, Y].map(y => '<option value="' + y + '"' + (ui.bYear === y ? " selected" : "") + ">" + y + "-" + (y + 1) + "</option>").join("") + '</select></div>' +
+    '<div class="field" style="flex:0 0 150px"><label for="bTri">Semestre</label><select class="inp" id="bTri">' + TERMS.map(t => '<option value="' + t + '"' + (ui.bTri === t ? " selected" : "") + ">Semestre " + t + "</option>").join("") + '</select></div>' +
+    '<div class="pager"><button class="x" data-act="bprev" aria-label="Précédent">' + icon("chevron_left") + '</button><button class="x" data-act="bnext" aria-label="Suivant">' + icon("chevron_right") + "</button></div></div>" +
+    '<div class="field" style="margin-bottom:16px"><label for="bAppr">Observation (facultatif)</label><input class="inp" id="bAppr" maxlength="140" autocomplete="off"></div><div id="bPrev"></div></div>';
+}
+function bulletinHTML(sid, t, y) { return withYear(y === undefined ? refSY() : y, () => bulletinInner(sid, t)); }
+function bulletinInner(sid, t) {
+  const s = stuById(sid), c = clsById(s.cls), subs = subjectsOf(c.id, t), rk = ranking(c.id, t), g = genAvg(sid, c.id, t), Y = evY();
+  const win = termWindow(Y, t), from = win[0] < s.since ? s.since : win[0], ac = from <= win[1] ? absCount(sid, from, win[1]) : { a: 0, r: 0 };
+  const f = v => v === null ? "—" : fmt2(v), appr = S.appr[apprKey(sid, t, Y)] || "", crTot = subs.reduce((a, x) => a + x[1], 0), res = resultOf(g);
+  return '<div class="sheet"><div class="sh-head"><div><h2>' + esc(S.school) + '</h2>Relevé de notes · Semestre ' + t + '</div><div class="r">Année universitaire ' + Y + "-" + (Y + 1) + "<br>Édité le " + fmtDate(iso(today0())) + "</div></div>" +
+    '<div class="sh-info"><div>Étudiant : <b>' + esc(sname(s)) + "</b></div><div>Matricule : <b>" + esc(s.mat) + "</b></div><div>Filière : <b>" + esc(FIL[c.fil].name) + "</b></div><div>Niveau : <b>" + NIV[c.niv] + " · effectif " + S.students.filter(x => x.cls === c.id).length + "</b></div></div>" +
+    '<table><thead><tr><th>Unité d\'enseignement</th><th class="c">Crédits</th><th class="c">Moyenne étudiant</th><th class="c">Moyenne groupe</th></tr></thead><tbody>' +
+    subs.map(([n, k]) => "<tr><td>" + esc(n) + '</td><td class="c">' + k + '</td><td class="c"><b>' + f(subAvg(sid, c.id, n, t)) + '</b></td><td class="c">' + f(classSubAvg(c.id, n, t)) + "</td></tr>").join("") +
+    '<tr><td><b>Total</b></td><td class="c"><b>' + crTot + '</b></td><td class="c"><b>' + f(g) + '</b></td><td class="c"></td></tr></tbody></table>' +
+    '<div class="sh-sum"><div>Moyenne semestrielle<b>' + f(g) + ' / 20</b></div><div>Résultat<b>' + (res || "—") + "</b></div><div>Rang<b>" + (rk.rank[sid] ? rk.rank[sid] + " / " + rk.n : "—") + "</b></div><div>Absences<b>" + ac.a + " · retards " + ac.r + "</b></div></div>" +
+    '<div class="sh-app"><b>Observation</b><br>' + esc(appr) + '</div><div style="font-size:.85em;margin-bottom:6px">Semestre validé si la moyenne semestrielle est supérieure ou égale à ' + RULE.pass + ' / 20.</div><div class="sh-sign"><div>La direction des études</div><div>L\'étudiant</div></div></div>';
+}
+function updateBulletin(keepInput) {
+  const kids = S.students.filter(s => s.cls === ui.bCls).sort((a, b) => sname(a).localeCompare(sname(b), "fr"));
+  if (!kids.some(s => s.id === ui.bSid)) ui.bSid = kids[0] ? kids[0].id : null;
+  $("#bSid").innerHTML = kids.map(s => '<option value="' + s.id + '"' + (s.id === ui.bSid ? " selected" : "") + ">" + esc(sname(s)) + "</option>").join("");
+  if (!ui.bSid) { $("#bPrev").innerHTML = empty("search", "Aucun étudiant"); return; }
+  if (!keepInput) $("#bAppr").value = S.appr[apprKey(ui.bSid, ui.bTri, ui.bYear)] || "";
+  $("#bPrev").innerHTML = hasNotes(ui.bSid, ui.bTri, ui.bYear) ? bulletinHTML(ui.bSid, ui.bTri, ui.bYear) : empty("description", "Pas encore de notes ce semestre");
+}
+function printDoc(html) {
+  $("#printRoot").innerHTML = html;
+  window.print();
+}
+window.addEventListener("afterprint", () => { const r = $("#printRoot"); if (r) r.innerHTML = ""; });
+
+/* ============ Modales ============ */
+let modalCb = null;
+function openModal(title, body, footer, cls) {
+  $("#modalRoot").innerHTML = '<div class="overlay" data-act="overlay"><div class="modal ' + (cls || "") + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="modal-h"><h2>' + esc(title) + '</h2><button class="x" data-act="closemodal" aria-label="Fermer">' + icon("close") + '</button></div><div class="modal-b">' + body + "</div>" + (footer ? '<div class="modal-f">' + footer + "</div>" : "") + "</div></div>";
+  const f = $("#modalRoot input:not([type=date]), #modalRoot select, #modalRoot button.primary"); if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+}
+function closeModal() { $("#modalRoot").innerHTML = ""; }
+function confirmBox(msg, label, cb) {
+  modalCb = cb;
+  openModal("Confirmation", "<p>" + msg + "</p>", '<button class="btn text" data-act="closemodal">Annuler</button><button class="btn text danger" data-act="confirmok">' + label + "</button>", "narrow");
+}
+function toast(msg, kind) {
+  const t = document.createElement("div"); t.className = "toast " + (kind || ""); t.textContent = msg; $("#toasts").appendChild(t);
+  setTimeout(() => t.remove(), kind === "err" ? 5000 : 3200);
+}
+function resetDemo() {
+  confirmBox("Effacer les modifications et régénérer les données de démo ?", "Réinitialiser", () => {
+    S = makeDemo(); save(); corrupt = false; closeModal(); toast("Données réinitialisées.", "ok"); render();
+  });
+}
+
+/* ============ Événements ============ */
+document.addEventListener("click", e => {
+  const gt = e.target.closest("[data-go]");
+  if (gt) { const h = "#/" + gt.dataset.go; if (location.hash === h) go(); else location.hash = h; return; }
+  const bar = e.target.closest(".chart .bar"); if (bar) { chartSelect(+bar.dataset.i); return; }
+  const fm = e.target.closest("[data-fmi]"); if (fm) { ui.fMi = +fm.dataset.fmi; ui.fLimit = 40; render(); return; }
+  const im = e.target.closest("[data-imi]"); if (im) { ui.iMi = im.dataset.imi; ui.iLimit = 60; render(); return; }
+  const ct = e.target.closest("[data-ctab]"); if (ct) { ui.cTab = ct.dataset.ctab; render(); return; }
+  const md = e.target.closest("[data-mode]"); if (md) { payMode = md.dataset.mode; document.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("on", x === md)); return; }
+  const ch = e.target.closest("[data-ch]"); if (ch) { relCh = ch.dataset.ch; document.querySelectorAll("[data-ch]").forEach(x => x.classList.toggle("on", x === ch)); return; }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id;
+  if (a === "overlay") { if (e.target === b) closeModal(); return; }
+  switch (a) {
+    case "closemodal": closeModal(); break;
+    case "reset": resetDemo(); break;
+    case "hardreset": S = makeDemo(); save(); corrupt = false; toast("Données réinitialisées.", "ok"); render(); break;
+    case "confirmok": { const cb = modalCb; modalCb = null; closeModal(); if (cb) cb(); break; }
+    case "newstu": e.preventDefault(); stuModal(null); break;
+    case "stu": stuModal(id); break;
+    case "savestu": saveStu(id); break;
+    case "pay": payModal(b.dataset.sid, b.dataset.mi); break;
+    case "savepay": savePay(b.dataset.sid, b.dataset.mi); break;
+    case "receipt": receiptModal(id); break;
+    case "printreceipt": printDoc(receiptHTML(payById(id))); break;
+    case "tarifs": tarifsModal(); break;
+    case "savetarifs": saveTarifs(); break;
+    case "relance": relanceModal(b.dataset.sid, b.dataset.mi); break;
+    case "saverel": saveRelance(b.dataset.sid, b.dataset.mi); break;
+    case "moreimp": ui.iLimit += 60; updateImpayes(); break;
+    case "mark": markCall(b.dataset.sid, b.dataset.v); break;
+    case "allpresent": prepareCall(); S.students.filter(s => s.cls === ui.cls).forEach(s => { S.absOv[sessKey(ui.date, ui.ci) + "|" + s.id] = "P"; }); S.callsOv[sessKey(ui.date, ui.ci) + "|" + ui.cls] = 1; save(); bodyAppel(); break;
+    case "moreelv": ui.eLimit += 40; updateStuList(); break;
+    case "morefrais": ui.fLimit += 40; updateFrais(); break;
+    case "lastday": ui.date = lastSession(ui.ci); updateClasse(); break;
+    case "neweval": evalModal(); break;
+    case "saveeval": saveEval(); break;
+    case "bprev": case "bnext": {
+      const kids = S.students.filter(s => s.cls === ui.bCls).sort((x, y) => sname(x).localeCompare(sname(y), "fr")), i = kids.findIndex(s => s.id === ui.bSid);
+      const j = a === "bnext" ? Math.min(kids.length - 1, i + 1) : Math.max(0, i - 1); ui.bSid = kids[j].id; updateBulletin(); break; }
+    case "printbul": if (ui.bSid) { if (hasNotes(ui.bSid, ui.bTri, ui.bYear)) printDoc(bulletinHTML(ui.bSid, ui.bTri, ui.bYear)); else toast("Pas encore de notes ce semestre", "err"); } break;
+  }
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "eQ") { ui.eQ = t.value; ui.eLimit = 40; updateStuList(); }
+  else if (t.id === "fQ") { ui.fQ = t.value; ui.fLimit = 40; updateFrais(); }
+  else if (t.id === "iQ") { ui.iQ = t.value; ui.iLimit = 60; updateImpayes(); }
+  else if (t.id === "bAppr") { const k = apprKey(ui.bSid, ui.bTri, ui.bYear); if (t.value.trim()) S.appr[k] = t.value; else delete S.appr[k]; save(); updateBulletin(true); }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "eFil") { ui.eFil = t.value; ui.eLimit = 40; updateStuList(); }
+  else if (t.id === "eNiv") { ui.eNiv = t.value; ui.eLimit = 40; updateStuList(); }
+  else if (t.id === "eSt") { ui.eSt = t.value; ui.eLimit = 40; updateStuList(); }
+  else if (t.id === "fCls") { ui.fCls = t.value; ui.fLimit = 40; updateFrais(); }
+  else if (t.id === "fSt") { ui.fSt = t.value; ui.fLimit = 40; updateFrais(); }
+  else if (t.id === "cCls") { ui.cls = t.value; ui.evId = null; updateClasse(); }
+  else if (t.id === "cCi") { ui.ci = +t.value; if (!isSession(ui.date, ui.ci)) ui.date = lastSession(ui.ci); updateClasse(); }
+  else if (t.id === "cDate") { if (t.value && t.value <= iso(today0())) ui.date = t.value; else { toast("Date invalide : pas de date future.", "err"); t.value = ui.date; } updateClasse(); }
+  else if (t.id === "aPer") { ui.aPer = t.value; updateClasse(); }
+  else if (t.id === "cTri") { ui.tri = +t.value; ui.evId = null; updateClasse(); }
+  else if (t.id === "cSub") { ui.sub = t.value; ui.evId = null; updateClasse(); }
+  else if (t.id === "cEv") { if (t.value === "new") { t.value = ui.evId || ""; evalModal(); } else { ui.evId = t.value; updateClasse(); } }
+  else if (t.id === "bCls") { ui.bCls = t.value; ui.bSid = null; updateBulletin(); }
+  else if (t.id === "bSid") { ui.bSid = t.value; updateBulletin(); }
+  else if (t.id === "bTri") { ui.bTri = +t.value; updateBulletin(); }
+  else if (t.id === "bYear") { ui.bYear = +t.value; updateBulletin(); }
+  else if (t.dataset && t.dataset.gin !== undefined) commitGrade(t.dataset.gin, t);
+});
+document.addEventListener("mouseover", e => { const r = e.target.closest(".chart .bar"); if (r) chartSelect(+r.dataset.i); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); else if (e.key === "Enter" && e.target.classList && e.target.classList.contains("kpi")) e.target.click(); });
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (route === "dashboard" && !corrupt) drawChart(); }, 120); });
+window.addEventListener("hashchange", go);
+
+/* ============ Démarrage ============ */
+init();
+go();
+</script>
+</body>
+</html>
